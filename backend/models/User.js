@@ -5,6 +5,8 @@ const UserSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true }, // Stored as bcrypt hash, never plain text
   phone: { type: String },
+  // Goes up when the password changes, which cancels every earlier login
+  tokenVersion: { type: Number, default: 0 },
   // Role-Based Access Control: 'Tenant' for normal users, 'admin' for moderators
   role: { 
     type: String, 

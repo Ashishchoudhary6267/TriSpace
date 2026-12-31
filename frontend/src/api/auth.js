@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { apiFetch, getAuthHeader } from './client';
 
 /**
  * Register a new user
@@ -17,6 +17,35 @@ export const loginUser = async (email, password) => {
   return apiFetch('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
+  });
+};
+
+/**
+ * Get the logged-in user's profile
+ */
+export const getProfile = async () => {
+  return apiFetch('/auth/me', { headers: getAuthHeader() });
+};
+
+/**
+ * Update name and mobile number
+ */
+export const updateProfile = async (details) => {
+  return apiFetch('/auth/me', {
+    method: 'PATCH',
+    headers: getAuthHeader(),
+    body: JSON.stringify(details),
+  });
+};
+
+/**
+ * Change password. Returns a new token, because the old one stops working
+ */
+export const changePassword = async (currentPassword, newPassword) => {
+  return apiFetch('/auth/password', {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: JSON.stringify({ currentPassword, newPassword }),
   });
 };
 

@@ -1,8 +1,9 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Property = require('../models/Property');
 const { MESSAGES, STATUS_CODES, USER_ROLES } = require('../config/constants');
-const { validateRegister, normalizePhone } = require('../utils/validators');
+const { validateRegister, normalizePhone, isValidPassword } = require('../utils/validators');
 
 // Older accounts may have been saved with capital letters in the email,
 // so try the address as typed before the lowercase version.
@@ -13,6 +14,21 @@ const findUserByEmail = async (email) => {
     (await User.findOne({ email: typed.toLowerCase() }))
   );
 };
+
+const signToken = (user) =>
+  jwt.sign({ id: user._id, tokenVersion: user.tokenVersion }, process.env.JWT_SECRET, {
+    expiresIn: '24h',
+  });
+
+// The only account fields that are ever sent to the browser
+const toPublicUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  phone: user.phone,
+  createdAt: user.createdAt,
+});
 
 /**
  * Register a new user
@@ -51,22 +67,12 @@ const register = async (req, res) => {
     await newUser.save();
 
     // Generate JWT token
-    const token = jwt.sign(
-      { id: newUser._id, email: newUser.email, role: newUser.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '24h' }
-    );
+    const token = signToken(newUser);
 
     res.status(STATUS_CODES.CREATED).json({
       message: MESSAGES.AUTH.USER_REGISTERED,
       token,
-      user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-        phone: newUser.phone,
-      },
+      user: toPublicUser(newUser),
     });
   } catch (error) {
     // Two sign-ups with the same email at the same moment
@@ -108,22 +114,12 @@ const login = async (req, res) => {
     }
 
     // Generate JWT token
-    const token = jwt.sign(
-      { id: user._id, email: user.email, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '24h' }
-    );
+    const token = signToken(user);
 
     res.status(STATUS_CODES.SUCCESS).json({
       message: `Welcome back, ${user.name}!`,
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        phone: user.phone,
-      },
+      user: toPublicUser(user),
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -133,7 +129,80 @@ const login = async (req, res) => {
   }
 };
 
+/**
+ * Get your own profile
+ * GET /api/auth/me
+ * Requires: Authentication
+ */
+const getProfile = async (req, res) => {
+  const user = await User.findById(req.user.id);
+  res.status(STATUS_CODES.SUCCESS).json({ user: toPublicUser(user) });
+};
+
+/**
+ * Change your own name and mobile number
+ * PATCH /api/auth/me
+ * Requires: Authentication
+ */
+const updateProfile = async (req, res) => {
+  const { name, phone } = req.body || {};
+  const badRequest = (message) => res.status(STATUS_CODES.BAD_REQUEST).json({ message });
+
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 100) {
+    return badRequest('Enter a name of up to 100 characters');
+  }
+  if (phone && !normalizePhone(phone)) {
+    return badRequest('Enter a valid 10-digit mobile number');
+  }
+  if (!phone && (await Property.exists({ owner: req.user.id }))) {
+    return badRequest('Your listings need a mobile number so tenants can reach you');
+  }
+
+  const user = await User.findById(req.user.id);
+  user.name = name.trim();
+  user.phone = phone ? normalizePhone(phone) : undefined;
+  await user.save();
+
+  res.status(STATUS_CODES.SUCCESS).json({ message: 'Details saved', user: toPublicUser(user) });
+};
+
+/**
+ * Change your own password. Logs out every other device.
+ * POST /api/auth/password
+ * Requires: Authentication
+ */
+const changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  const badRequest = (message) => res.status(STATUS_CODES.BAD_REQUEST).json({ message });
+
+  if (!isValidPassword(newPassword)) {
+    return badRequest('The new password must be at least 6 characters');
+  }
+
+  const user = await User.findById(req.user.id);
+  const isCorrect =
+    typeof currentPassword === 'string' && (await bcrypt.compare(currentPassword, user.password));
+  // Not a 401: the session is fine, only the typed password is wrong
+  if (!isCorrect) return badRequest('Your current password is incorrect');
+  if (currentPassword === newPassword) {
+    return badRequest('Choose a password that is different from your current one');
+  }
+
+  user.password = await bcrypt.hash(newPassword, 10);
+  user.tokenVersion += 1;
+  await user.save();
+
+  res.status(STATUS_CODES.SUCCESS).json({
+    message: 'Password changed. Your other devices have been logged out.',
+    token: signToken(user),
+    user: toPublicUser(user),
+  });
+};
+
 module.exports = {
+  getProfile,
+  updateProfile,
+  changePassword,
   register,
   login,
 };

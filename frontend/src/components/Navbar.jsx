@@ -61,7 +61,7 @@ function Navbar() {
                     <button onClick={() => navigate('/my-listings')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
                       My Listings
                     </button>
-                    <button className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
+                    <button onClick={() => navigate('/profile')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
                       Profile
                     </button>
                     {user.role === 'admin' && (
@@ -116,7 +116,7 @@ function Navbar() {
               <button onClick={() => goTo('/post-property')} className="block w-full text-left text-blue-600 font-semibold">Post Property</button>
               <button onClick={() => goTo('/my-listings')} className="block w-full text-left text-gray-700 font-medium">My Listings</button>
               <button onClick={() => goTo('/favorites')} className="block w-full text-left text-gray-700 font-medium">Saved Homes</button>
-              <button className="block w-full text-left text-gray-700 font-medium">Profile</button>
+              <button onClick={() => goTo('/profile')} className="block w-full text-left text-gray-700 font-medium">Profile</button>
               {user.role === 'admin' && (
                 <button 
                   onClick={() => {

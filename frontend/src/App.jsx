@@ -8,6 +8,7 @@ import Favorites from './pages/Favorites';
 import PropertyPage from './pages/PropertyPage';
 import MyListings from './pages/MyListings';
 import EditProperty from './pages/EditProperty';
+import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
 import RequireAuth from './components/RequireAuth';
 
@@ -40,6 +41,9 @@ function App() {
         {/* The user's own listings */}
         <Route path="/my-listings" element={<RequireAuth><MyListings /></RequireAuth>} />
         <Route path="/my-listings/:id/edit" element={<RequireAuth><EditProperty /></RequireAuth>} />
+
+        {/* The user's account */}
+        <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
 
         {/* Any other URL */}
         <Route path="*" element={<NotFound />} />

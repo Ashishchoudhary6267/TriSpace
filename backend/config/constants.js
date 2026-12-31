@@ -17,6 +17,7 @@ const MESSAGES = {
     APPROVED: 'Property Approved!',
     REJECTED: 'Property Rejected!',
     NOT_FOUND: 'Property not found!',
+    NOT_AVAILABLE: 'This home is no longer available',
     FETCH_SUCCESS: 'Properties fetched successfully!',
   },
   

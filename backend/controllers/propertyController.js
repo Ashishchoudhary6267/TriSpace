@@ -305,6 +305,23 @@ const deleteApprovedProperty = async (req, res) => {
 };
 
 /**
+ * Get one live listing
+ * GET /api/properties/:id
+ * Public endpoint
+ */
+const getProperty = async (req, res) => {
+  const property = await Property.findOne({
+    _id: req.params.id,
+    status: PROPERTY_STATUS.APPROVED,
+  }).populate('owner', 'name');
+
+  if (!property) {
+    return res.status(STATUS_CODES.NOT_FOUND).json({ message: MESSAGES.PROPERTY.NOT_AVAILABLE });
+  }
+  res.status(STATUS_CODES.SUCCESS).json(property);
+};
+
+/**
  * Get every listing that belongs to the logged-in user
  * GET /api/properties/mine
  * Requires: Authentication
@@ -424,6 +441,7 @@ const getOwnerContact = async (req, res) => {
 
 module.exports = {
   getOwnerContact,
+  getProperty,
   getMyProperties,
   updateMyProperty,
   setRented,

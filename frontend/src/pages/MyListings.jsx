@@ -95,6 +95,11 @@ function MyListings() {
                   <p className="text-sm text-gray-500 mt-1">{status.note}</p>
 
                   <div className="flex flex-wrap gap-2 mt-4">
+                    {listing.status === 'Approved' && (
+                      <Link to={`/property/${listing._id}`} className={`${BUTTON} border-gray-300 text-gray-700 hover:bg-gray-50`}>
+                        View and share
+                      </Link>
+                    )}
                     <Link to={`/my-listings/${listing._id}/edit`} className={`${BUTTON} border-gray-300 text-gray-700 hover:bg-gray-50`}>
                       Edit
                     </Link>

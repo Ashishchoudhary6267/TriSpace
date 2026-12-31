@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import { getFavoriteProperties, togglePropertyFavorite } from '../api/properties';
 
@@ -9,6 +9,7 @@ import { getFavoriteProperties, togglePropertyFavorite } from '../api/properties
 export const useFavorites = () => {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const [favorites, setFavorites] = useState([]);
 
   useEffect(() => {
@@ -20,7 +21,7 @@ export const useFavorites = () => {
 
   const toggleFavorite = async (propertyId) => {
     if (!isAuthenticated) {
-      navigate('/');
+      navigate('/', { state: { from: pathname + search } });
       return;
     }
     try {

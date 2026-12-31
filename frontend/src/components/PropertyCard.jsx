@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getImageUrl } from '../api/client';
 
-function PropertyCard({ property, onFavoriteClick, isFavorite, onDetailsClick }) {
+function PropertyCard({ property, onFavoriteClick, isFavorite }) {
   const [imageError, setImageError] = useState(false);
+  const link = `/property/${property._id}`;
   const image = property.image || property.images?.[0];
   const location = [property.address?.sectorOrPhase, property.address?.city].filter(Boolean).join(', ');
 
@@ -38,20 +40,15 @@ function PropertyCard({ property, onFavoriteClick, isFavorite, onDetailsClick })
         </button>
 
         {/* Overlay on Hover */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-          <button
-            onClick={() => onDetailsClick(property)}
-            className="px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700"
-          >
-            View Details
-          </button>
-        </div>
+        <Link to={link} tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+          <span className="px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700">View Details</span>
+        </Link>
       </div>
 
       {/* Content */}
       <div className="p-6">
         <h3 className="text-xl font-bold text-gray-900 mb-2 truncate">
-          {property.title || property.name || 'Property'}
+          <Link to={link} className="hover:text-blue-600">{property.title}</Link>
         </h3>
 
         <div className="flex items-center text-gray-600 mb-4 text-sm">
@@ -83,12 +80,12 @@ function PropertyCard({ property, onFavoriteClick, isFavorite, onDetailsClick })
               ₹{property.monthlyRent?.toLocaleString('en-IN') || 'N/A'}
             </p>
           </div>
-          <button
-            onClick={() => onDetailsClick(property)}
+          <Link
+            to={link}
             className="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition text-sm"
           >
             More Info
-          </button>
+          </Link>
         </div>
       </div>
     </div>

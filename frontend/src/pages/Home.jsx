@@ -4,7 +4,6 @@ import Navbar from '../components/Navbar';
 import HeroSection from '../components/HeroSection';
 import FeaturesSection from '../components/FeaturesSection';
 import PropertyCard from '../components/PropertyCard';
-import PropertyDetailsModal from '../components/PropertyDetailsModal';
 import HowItWorksSection from '../components/HowItWorksSection';
 import { getAllProperties } from '../api/properties';
 import { useAuth } from '../hooks/useAuth';
@@ -15,7 +14,6 @@ function Home() {
   const { user } = useAuth();
   const { favorites, toggleFavorite } = useFavorites();
   const [properties, setProperties] = useState([]);
-  const [selectedProperty, setSelectedProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -80,7 +78,6 @@ function Home() {
                   property={property}
                   isFavorite={favorites.includes(property._id)}
                   onFavoriteClick={toggleFavorite}
-                  onDetailsClick={setSelectedProperty}
                 />
               ))}
             </div>
@@ -153,14 +150,6 @@ function Home() {
           </div>
         </div>
       </footer>
-
-      {/* Property Details Modal */}
-      {selectedProperty && (
-        <PropertyDetailsModal
-          property={selectedProperty}
-          onClose={() => setSelectedProperty(null)}
-        />
-      )}
     </div>
   );
 }

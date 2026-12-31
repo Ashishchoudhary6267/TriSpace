@@ -15,6 +15,7 @@ const {
   getApprovedProperties,
   deleteApprovedProperty,
   getOwnerContact,
+  getProperty,
   getMyProperties,
   updateMyProperty,
   setRented,
@@ -104,5 +105,9 @@ router.post('/upload', authenticateToken, upload.array('images', MAX_IMAGES), (r
   const imageUrls = req.files.map(file => `/uploads/properties/${file.filename}`);
   res.json({ imageUrls });
 });
+
+// PUBLIC: Get one live listing. Keep this after the other GET routes,
+// because '/:id' would also match '/all', '/mine' and '/favorites'
+router.get('/:id', getProperty);
 
 module.exports = router;

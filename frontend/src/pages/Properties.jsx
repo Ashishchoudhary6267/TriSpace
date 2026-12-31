@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import PropertyCard from '../components/PropertyCard';
-import PropertyDetailsModal from '../components/PropertyDetailsModal';
 import { getAllProperties } from '../api/properties';
 import { useFavorites } from '../hooks/useFavorites';
 import { CITIES, PROPERTY_TYPES, RENT_LIMITS } from '../utils/constants';
@@ -10,7 +9,6 @@ import { CITIES, PROPERTY_TYPES, RENT_LIMITS } from '../utils/constants';
 function Properties() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [properties, setProperties] = useState([]);
-  const [selectedProperty, setSelectedProperty] = useState(null);
   const { favorites, toggleFavorite } = useFavorites();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -176,20 +174,11 @@ function Properties() {
                 property={property}
                 isFavorite={favorites.includes(property._id)}
                 onFavoriteClick={toggleFavorite}
-                onDetailsClick={setSelectedProperty}
               />
             ))}
           </div>
         )}
       </div>
-
-      {/* Property Details Modal */}
-      {selectedProperty && (
-        <PropertyDetailsModal
-          property={selectedProperty}
-          onClose={() => setSelectedProperty(null)}
-        />
-      )}
     </div>
   );
 }

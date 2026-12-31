@@ -5,6 +5,7 @@ import Properties from './pages/Properties';
 import AdminDashboard from './pages/AdminDashboard';
 import PostProperty from './pages/PostProperty';
 import Favorites from './pages/Favorites';
+import PropertyPage from './pages/PropertyPage';
 import MyListings from './pages/MyListings';
 import EditProperty from './pages/EditProperty';
 import NotFound from './pages/NotFound';
@@ -32,6 +33,9 @@ function App() {
 
         {/* If the URL is '/favorites', show the user's saved homes */}
         <Route path="/favorites" element={<RequireAuth><Favorites /></RequireAuth>} />
+
+        {/* One property, with its own shareable link */}
+        <Route path="/property/:id" element={<PropertyPage />} />
 
         {/* The user's own listings */}
         <Route path="/my-listings" element={<RequireAuth><MyListings /></RequireAuth>} />

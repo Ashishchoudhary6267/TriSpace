@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { loginUser } from '../api/auth';
 import { useAuth } from '../hooks/useAuth';
 
@@ -9,6 +9,8 @@ function Login() {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  // Go back to the page that asked the visitor to log in
+  const returnTo = useLocation().state?.from || '/home';
   const { login } = useAuth();
 
   const handleLogin = async (e) => {
@@ -22,7 +24,7 @@ function Login() {
       
       setMessage('✅ ' + data.message);
       setTimeout(() => {
-        navigate('/home');
+        navigate(returnTo);
       }, 1500);
     } catch (error) {
       setMessage('❌ ' + error.message);

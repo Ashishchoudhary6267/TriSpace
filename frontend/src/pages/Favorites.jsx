@@ -2,12 +2,10 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import PropertyCard from '../components/PropertyCard';
-import PropertyDetailsModal from '../components/PropertyDetailsModal';
 import { getFavoriteProperties, togglePropertyFavorite } from '../api/properties';
 
 function Favorites() {
   const [properties, setProperties] = useState([]);
-  const [selectedProperty, setSelectedProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -50,15 +48,10 @@ function Favorites() {
               property={property}
               isFavorite
               onFavoriteClick={handleRemove}
-              onDetailsClick={setSelectedProperty}
             />
           ))}
         </div>
       </div>
-
-      {selectedProperty && (
-        <PropertyDetailsModal property={selectedProperty} onClose={() => setSelectedProperty(null)} />
-      )}
     </div>
   );
 }

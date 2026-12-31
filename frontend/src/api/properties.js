@@ -12,6 +12,13 @@ export const addProperty = async (propertyData) => {
 };
 
 /**
+ * Get one live listing
+ */
+export const getProperty = async (propertyId) => {
+  return apiFetch(`/properties/${propertyId}`);
+};
+
+/**
  * Get the logged-in user's own listings
  */
 export const getMyProperties = async () => {

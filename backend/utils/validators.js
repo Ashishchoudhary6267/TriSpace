@@ -1,5 +1,6 @@
 const PROPERTY_TYPES = ['Flat', 'PG', 'Room', 'House'];
 const BHK_OPTIONS = ['1', '2', '3', '4', 'Studio'];
+const TENANT_OPTIONS = ['Anyone', 'Women', 'Men', 'Families'];
 const MAX_IMAGES = 5;
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
@@ -41,6 +42,15 @@ const validateProperty = (data, currentImages = []) => {
   if (data.bhk && !BHK_OPTIONS.includes(data.bhk)) errors.push('Valid BHK is required');
   if (data.size && !(Number(data.size) > 0)) errors.push('Size must be a positive number');
 
+  const { electricity, rules } = data;
+  if (typeof electricity?.isIncluded !== 'boolean') {
+    errors.push('Say whether electricity is included in the rent');
+  } else if (!electricity.isIncluded && electricity.perUnitRate && !(Number(electricity.perUnitRate) > 0)) {
+    errors.push('Electricity rate must be a positive number');
+  }
+  if (typeof rules?.hasCurfew !== 'boolean') errors.push('Say whether there is a curfew');
+  if (!TENANT_OPTIONS.includes(rules?.genderAllowed)) errors.push('Say who can rent this home');
+
   // Only accept files from our own upload endpoint, or photos already on the listing
   const images = data.images;
   const imagesOk =
@@ -57,6 +67,7 @@ const validateProperty = (data, currentImages = []) => {
 module.exports = {
   PROPERTY_TYPES,
   BHK_OPTIONS,
+  TENANT_OPTIONS,
   MAX_IMAGES,
   isValidEmail,
   isValidPassword,

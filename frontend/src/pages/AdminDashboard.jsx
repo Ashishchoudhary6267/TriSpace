@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Navbar from '../components/Navbar';
 import { getImageUrl } from '../api/client';
+import { getRentalTerms } from '../utils/helpers';
 import {
   getPendingProperties,
   getApprovedProperties,
@@ -183,6 +184,12 @@ function AdminDashboard() {
                       </div>
                     </div>
 
+                    {getRentalTerms(prop).length > 0 && (
+                      <p className="text-gray-700 text-sm mb-4">
+                        {getRentalTerms(prop).map(([label, value]) => `${label}: ${value}`).join(' · ')}
+                      </p>
+                    )}
+
                     {prop.description && (
                       <p className="text-gray-600 text-sm mb-4">{prop.description}</p>
                     )}
@@ -264,6 +271,12 @@ function AdminDashboard() {
                         <p className="font-semibold text-gray-900">{prop.owner?.name || "Unknown"}</p>
                       </div>
                     </div>
+
+                    {getRentalTerms(prop).length > 0 && (
+                      <p className="text-gray-700 text-sm mb-4">
+                        {getRentalTerms(prop).map(([label, value]) => `${label}: ${value}`).join(' · ')}
+                      </p>
+                    )}
 
                     {prop.description && (
                       <p className="text-gray-600 text-sm mb-4">{prop.description}</p>

@@ -20,10 +20,17 @@ const applyOwnerFields = (property, data) => {
     monthlyRent: data.monthlyRent,
     images: data.images,
     image: data.images[0],
+    electricity: {
+      isIncluded: data.electricity.isIncluded,
+      perUnitRate: data.electricity.isIncluded ? undefined : data.electricity.perUnitRate || undefined,
+    },
+    rules: {
+      hasCurfew: data.rules.hasCurfew,
+      genderAllowed: data.rules.genderAllowed,
+    },
+    termsConfirmed: true,
     status: PROPERTY_STATUS.PENDING,
   });
-  if (data.electricity) property.electricity = data.electricity;
-  if (data.rules) property.rules = data.rules;
 };
 
 /**

@@ -1,3 +1,5 @@
+import { TENANT_OPTIONS } from './constants';
+
 /**
  * Format currency to INR
  */
@@ -43,4 +45,20 @@ export const getInitials = (name) => {
     .join('')
     .toUpperCase()
     .slice(0, 2);
+};
+
+/**
+ * Electricity, tenant and curfew details as [label, value] pairs.
+ * Empty until the owner has answered, so we never show a guess.
+ */
+export const getRentalTerms = ({ termsConfirmed, electricity, rules }) => {
+  if (!termsConfirmed) return [];
+  const separate = electricity.perUnitRate
+    ? `₹${electricity.perUnitRate} per unit`
+    : 'Charged separately';
+  return [
+    ['Electricity', electricity.isIncluded ? 'Included in rent' : separate],
+    ['Open to', TENANT_OPTIONS[rules.genderAllowed] || rules.genderAllowed],
+    ['Curfew', rules.hasCurfew ? 'Yes' : 'No'],
+  ];
 };

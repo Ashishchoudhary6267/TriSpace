@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { getImageUrl } from '../api/client';
 import { uploadPropertyImages } from '../api/properties';
 import { useAuth } from '../hooks/useAuth';
-import { CITIES, PROPERTY_TYPES } from '../utils/constants';
+import { CITIES, PROPERTY_TYPES, TENANT_OPTIONS } from '../utils/constants';
 
 const MAX_IMAGES = 5;
 
@@ -19,7 +19,14 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
   );
   const [imageFiles, setImageFiles] = useState([]);
 
+  // Leave these questions blank until the owner has really answered them
+  const terms = property?.termsConfirmed ? property : null;
+
   const [formData, setFormData] = useState({
+    electricity: terms ? (terms.electricity.isIncluded ? 'included' : 'separate') : '',
+    perUnitRate: terms?.electricity.perUnitRate || '',
+    curfew: terms ? (terms.rules.hasCurfew ? 'yes' : 'no') : '',
+    tenants: terms?.rules.genderAllowed || '',
     title: property?.title || '',
     type: property?.type || 'Flat',
     sectorOrPhase: property?.address?.sectorOrPhase || '',
@@ -70,6 +77,14 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
         size: formData.size ? Number(formData.size) : undefined,
         description: formData.description,
         amenities: formData.amenities.split(',').map(a => a.trim()).filter(Boolean),
+        electricity: {
+          isIncluded: formData.electricity === 'included',
+          perUnitRate: formData.perUnitRate ? Number(formData.perUnitRate) : undefined
+        },
+        rules: {
+          hasCurfew: formData.curfew === 'yes',
+          genderAllowed: formData.tenants
+        },
         images
       });
 
@@ -190,6 +205,46 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
               onChange={handleChange}
             >
               {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Rental Terms Section */}
+      <div className="mb-8 pb-8 border-b border-gray-200">
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">Rental Terms</h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label htmlFor="electricity" className="block text-sm font-semibold text-gray-700 mb-2">Electricity *</label>
+            <select id="electricity" name="electricity" className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.electricity} onChange={handleChange} required>
+              <option value="" disabled>Select</option>
+              <option value="included">Included in rent</option>
+              <option value="separate">Charged separately</option>
+            </select>
+          </div>
+
+          {formData.electricity === 'separate' && (
+            <div>
+              <label htmlFor="perUnitRate" className="block text-sm font-semibold text-gray-700 mb-2">Rate per unit (₹)</label>
+              <input id="perUnitRate" type="number" name="perUnitRate" min="0.01" step="any" placeholder="e.g. 8" className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.perUnitRate} onChange={handleChange} />
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="tenants" className="block text-sm font-semibold text-gray-700 mb-2">Who can rent? *</label>
+            <select id="tenants" name="tenants" className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.tenants} onChange={handleChange} required>
+              <option value="" disabled>Select</option>
+              {Object.entries(TENANT_OPTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="curfew" className="block text-sm font-semibold text-gray-700 mb-2">Is there a curfew? *</label>
+            <select id="curfew" name="curfew" className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.curfew} onChange={handleChange} required>
+              <option value="" disabled>Select</option>
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
             </select>
           </div>
         </div>

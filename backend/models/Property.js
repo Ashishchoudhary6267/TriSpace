@@ -27,6 +27,9 @@ const PropertySchema = new mongoose.Schema({
     hasCurfew: { type: Boolean, default: false },
     genderAllowed: { type: String, default: 'Anyone' }
   } ,
+  // True once the owner has answered the electricity, curfew and tenant
+  // questions. Older listings only hold the default values above.
+  termsConfirmed: { type: Boolean, default: false },
   status: { 
     type: String, 
     enum: ['Pending', 'Approved', 'Rejected', 'Rented'], 

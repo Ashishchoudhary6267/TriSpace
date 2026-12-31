@@ -24,6 +24,14 @@ export const MESSAGES = {
 // Property Types
 export const PROPERTY_TYPES = ['Flat', 'Room', 'PG', 'House'];
 
+// Who can rent (value saved in the database -> text shown)
+export const TENANT_OPTIONS = {
+  Anyone: 'Anyone',
+  Women: 'Women only',
+  Men: 'Men only',
+  Families: 'Families only',
+};
+
 // Cities
 export const CITIES = ['Mohali', 'Chandigarh', 'Panchkula'];
 

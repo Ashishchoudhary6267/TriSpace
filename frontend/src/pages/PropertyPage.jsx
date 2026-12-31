@@ -5,7 +5,7 @@ import { getImageUrl } from '../api/client';
 import { getProperty, getOwnerContact } from '../api/properties';
 import { useAuth } from '../hooks/useAuth';
 import { useFavorites } from '../hooks/useFavorites';
-import { formatCurrency } from '../utils/helpers';
+import { formatCurrency, getRentalTerms } from '../utils/helpers';
 
 const bhkLabel = (bhk) => (bhk === 'Studio' ? 'Studio' : `${bhk === '4' ? '4+' : bhk} BHK`);
 
@@ -129,15 +129,12 @@ function ContactOwner({ property }) {
 function PropertyDetails({ property }) {
   const { favorites, toggleFavorite } = useFavorites();
   const isFavorite = favorites.includes(property._id);
-  const { electricity, rules } = property;
 
   const facts = [
     ['Type', property.type],
     ['Layout', property.bhk && bhkLabel(property.bhk)],
     ['Size', property.size && `${property.size} sq ft`],
-    ['Electricity', electricity?.isIncluded ? 'Included in rent' : electricity?.perUnitRate ? `₹${electricity.perUnitRate} per unit` : 'Charged separately'],
-    ['Open to', rules?.genderAllowed || 'Anyone'],
-    ['Curfew', rules?.hasCurfew ? 'Yes' : 'No'],
+    ...getRentalTerms(property),
   ].filter(([, value]) => value);
 
   return (

@@ -7,7 +7,7 @@ function Auth() {
   const [isLogin, setIsLogin] = useState(true);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 flex flex-col">
+    <div className="min-h-screen flex flex-col">
       <Navbar />
       
       <div className="flex-1 flex items-center justify-center p-6">
@@ -16,7 +16,7 @@ function Auth() {
           
           <button 
             onClick={() => setIsLogin(!isLogin)}
-            className="w-full mt-6 text-blue-600 font-semibold hover:underline text-center py-2"
+            className="w-full mt-6 text-brand-600 font-semibold hover:underline text-center py-2"
           >
             {isLogin ? "New to TriSpace? Create an account" : "Already have an account? Sign In"}
           </button>

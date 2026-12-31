@@ -28,14 +28,14 @@ function EditProperty() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <Navbar />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Link to="/my-listings" className="text-blue-600 font-semibold hover:underline">← My Listings</Link>
-        <h1 className="text-4xl font-bold text-gray-900 mt-4 mb-8">Edit Listing</h1>
+        <Link to="/my-listings" className="text-brand-600 font-semibold hover:underline">← My Listings</Link>
+        <h1 className="text-4xl font-bold text-stone-900 mt-4 mb-8">Edit Listing</h1>
 
         {error && <p className="text-red-600 font-semibold">{error}</p>}
-        {!error && !property && <p className="text-gray-600">Loading listing...</p>}
+        {!error && !property && <p className="text-stone-600">Loading listing...</p>}
         {property && <div className="mb-6"><RejectionReason listing={property} /></div>}
         {property && (
           <PropertyForm

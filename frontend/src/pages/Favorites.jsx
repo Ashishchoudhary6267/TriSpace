@@ -26,18 +26,18 @@ function Favorites() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <Navbar />
       <div className="w-full px-4 sm:px-6 lg:px-12 py-12">
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-8">Saved Homes</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold text-stone-900 mb-8">Saved Homes</h1>
 
-        {loading && <p className="text-gray-600">Loading saved homes...</p>}
+        {loading && <p className="text-stone-600">Loading saved homes...</p>}
         {error && <p className="text-red-600 font-semibold">{error}</p>}
 
         {!loading && !error && properties.length === 0 && (
-          <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-300">
-            <p className="text-gray-600 text-lg font-semibold mb-4">You haven't saved any homes yet</p>
-            <Link to="/properties" className="text-blue-600 font-semibold hover:underline">Browse properties</Link>
+          <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-stone-300">
+            <p className="text-stone-600 text-lg font-semibold mb-4">You haven't saved any homes yet</p>
+            <Link to="/properties" className="text-brand-600 font-semibold hover:underline">Browse properties</Link>
           </div>
         )}
 

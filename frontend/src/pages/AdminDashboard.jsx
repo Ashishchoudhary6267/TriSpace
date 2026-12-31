@@ -19,7 +19,7 @@ function PropertyPhotos({ property }) {
     <div className="flex flex-wrap gap-2 mb-4">
       {images.map((img, idx) => (
         <a key={idx} href={getImageUrl(img)} target="_blank" rel="noopener noreferrer">
-          <img src={getImageUrl(img)} alt={`${property.title} - ${idx + 1}`} className="w-32 h-24 object-cover rounded-lg border border-gray-200" />
+          <img src={getImageUrl(img)} alt={`${property.title} - ${idx + 1}`} className="w-32 h-24 object-cover rounded-lg border border-stone-200" />
         </a>
       ))}
     </div>
@@ -79,29 +79,29 @@ function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <Navbar />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header */}
         <div className="mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Admin Control Center 🔐</h1>
-          <p className="text-gray-600">Review and approve pending property listings</p>
+          <h1 className="text-4xl font-bold text-stone-900 mb-2">Admin Control Center 🔐</h1>
+          <p className="text-stone-600">Review and approve pending property listings</p>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <div className="bg-white p-6 rounded-2xl border border-gray-200">
-            <div className="text-3xl font-bold text-blue-600 mb-2">{pendingList.length}</div>
-            <p className="text-gray-600">Pending Approvals</p>
+          <div className="bg-white p-6 rounded-2xl border border-stone-200">
+            <div className="text-3xl font-bold text-brand-600 mb-2">{pendingList.length}</div>
+            <p className="text-stone-600">Pending Approvals</p>
           </div>
-          <div className="bg-white p-6 rounded-2xl border border-gray-200">
+          <div className="bg-white p-6 rounded-2xl border border-stone-200">
             <div className="text-3xl font-bold text-green-600 mb-2">{approvedList.length}</div>
-            <p className="text-gray-600">Live Listings</p>
+            <p className="text-stone-600">Live Listings</p>
           </div>
-          <div className="bg-white p-6 rounded-2xl border border-gray-200">
+          <div className="bg-white p-6 rounded-2xl border border-stone-200">
             <div className="text-3xl font-bold text-purple-600 mb-2">{pendingList.length + approvedList.length}</div>
-            <p className="text-gray-600">Total Properties</p>
+            <p className="text-stone-600">Total Properties</p>
           </div>
         </div>
 
@@ -113,8 +113,8 @@ function AdminDashboard() {
             onClick={() => setActiveTab('pending')}
             className={`px-6 py-3 font-bold rounded-lg transition ${
               activeTab === 'pending'
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-900 border border-gray-200 hover:bg-gray-50'
+                ? 'bg-brand-600 text-white'
+                : 'bg-white text-stone-900 border border-stone-200 hover:bg-stone-50'
             }`}
           >
             📋 Pending ({pendingList.length})
@@ -124,7 +124,7 @@ function AdminDashboard() {
             className={`px-6 py-3 font-bold rounded-lg transition ${
               activeTab === 'approved'
                 ? 'bg-green-600 text-white'
-                : 'bg-white text-gray-900 border border-gray-200 hover:bg-gray-50'
+                : 'bg-white text-stone-900 border border-stone-200 hover:bg-stone-50'
             }`}
           >
             ✅ Live Listings ({approvedList.length})
@@ -133,15 +133,15 @@ function AdminDashboard() {
 
         {/* Pending Properties */}
         {activeTab === 'pending' && (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-2xl font-bold text-gray-900">Pending Listings for Review</h2>
+        <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div className="p-6 border-b border-stone-200">
+            <h2 className="text-2xl font-bold text-stone-900">Pending Listings for Review</h2>
           </div>
 
           {/* Loading State */}
           {loading && (
             <div className="p-12 text-center">
-              <p className="text-gray-600 text-lg">Loading pending properties...</p>
+              <p className="text-stone-600 text-lg">Loading pending properties...</p>
             </div>
           )}
 
@@ -149,51 +149,51 @@ function AdminDashboard() {
           {!loading && pendingList.length === 0 && (
             <div className="p-12 text-center">
               <p className="text-4xl mb-4">✅</p>
-              <p className="text-gray-600 text-lg font-semibold">No pending requests!</p>
-              <p className="text-gray-500">All properties have been reviewed.</p>
+              <p className="text-stone-600 text-lg font-semibold">No pending requests!</p>
+              <p className="text-stone-500">All properties have been reviewed.</p>
             </div>
           )}
 
           {/* Pending Properties List */}
           {!loading && pendingList.length > 0 && (
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-stone-200">
               {pendingList.map((prop) => (
-                <div key={prop._id} className="p-6 hover:bg-gray-50 transition flex flex-col sm:flex-row justify-between items-start gap-6">
+                <div key={prop._id} className="p-6 hover:bg-stone-50 transition flex flex-col sm:flex-row justify-between items-start gap-6">
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">{prop.title || "Unnamed Property"}</h3>
+                    <h3 className="text-xl font-bold text-stone-900 mb-2">{prop.title || "Unnamed Property"}</h3>
                     <PropertyPhotos property={prop} />
                     
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div>
-                        <p className="text-sm text-gray-600">Location</p>
-                        <p className="font-semibold text-gray-900">
+                        <p className="text-sm text-stone-600">Location</p>
+                        <p className="font-semibold text-stone-900">
                           📍 {prop.address?.sectorOrPhase || "Unknown"}, {prop.address?.city || "Unknown"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600">Monthly Rent</p>
+                        <p className="text-sm text-stone-600">Monthly Rent</p>
                         <p className="font-semibold text-green-600 text-lg">
                           ₹{prop.monthlyRent?.toLocaleString('en-IN') || "N/A"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600">Type</p>
-                        <p className="font-semibold text-gray-900">{prop.type || "FLAT"}</p>
+                        <p className="text-sm text-stone-600">Type</p>
+                        <p className="font-semibold text-stone-900">{prop.type || "FLAT"}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600">Posted by</p>
-                        <p className="font-semibold text-gray-900">{prop.owner?.name || "Unknown"}</p>
+                        <p className="text-sm text-stone-600">Posted by</p>
+                        <p className="font-semibold text-stone-900">{prop.owner?.name || "Unknown"}</p>
                       </div>
                     </div>
 
                     {getRentalTerms(prop).length > 0 && (
-                      <p className="text-gray-700 text-sm mb-4">
+                      <p className="text-stone-700 text-sm mb-4">
                         {getRentalTerms(prop).map(([label, value]) => `${label}: ${value}`).join(' · ')}
                       </p>
                     )}
 
                     {prop.description && (
-                      <p className="text-gray-600 text-sm mb-4">{prop.description}</p>
+                      <p className="text-stone-600 text-sm mb-4">{prop.description}</p>
                     )}
                   </div>
 
@@ -228,15 +228,15 @@ function AdminDashboard() {
 
         {/* Approved Properties */}
         {activeTab === 'approved' && (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-2xl font-bold text-gray-900">Live Listings (Approved)</h2>
+        <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div className="p-6 border-b border-stone-200">
+            <h2 className="text-2xl font-bold text-stone-900">Live Listings (Approved)</h2>
           </div>
 
           {/* Loading State */}
           {loading && (
             <div className="p-12 text-center">
-              <p className="text-gray-600 text-lg">Loading approved properties...</p>
+              <p className="text-stone-600 text-lg">Loading approved properties...</p>
             </div>
           )}
 
@@ -244,51 +244,51 @@ function AdminDashboard() {
           {!loading && approvedList.length === 0 && (
             <div className="p-12 text-center">
               <p className="text-4xl mb-4">🏠</p>
-              <p className="text-gray-600 text-lg font-semibold">No approved listings yet!</p>
-              <p className="text-gray-500">Properties will appear here after approval.</p>
+              <p className="text-stone-600 text-lg font-semibold">No approved listings yet!</p>
+              <p className="text-stone-500">Properties will appear here after approval.</p>
             </div>
           )}
 
           {/* Approved Properties List */}
           {!loading && approvedList.length > 0 && (
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-stone-200">
               {approvedList.map((prop) => (
-                <div key={prop._id} className="p-6 hover:bg-gray-50 transition flex flex-col sm:flex-row justify-between items-start gap-6">
+                <div key={prop._id} className="p-6 hover:bg-stone-50 transition flex flex-col sm:flex-row justify-between items-start gap-6">
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">{prop.title || "Unnamed Property"}</h3>
+                    <h3 className="text-xl font-bold text-stone-900 mb-2">{prop.title || "Unnamed Property"}</h3>
                     <PropertyPhotos property={prop} />
                     
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div>
-                        <p className="text-sm text-gray-600">Location</p>
-                        <p className="font-semibold text-gray-900">
+                        <p className="text-sm text-stone-600">Location</p>
+                        <p className="font-semibold text-stone-900">
                           📍 {prop.address?.sectorOrPhase || "Unknown"}, {prop.address?.city || "Unknown"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600">Monthly Rent</p>
+                        <p className="text-sm text-stone-600">Monthly Rent</p>
                         <p className="font-semibold text-green-600 text-lg">
                           ₹{prop.monthlyRent?.toLocaleString('en-IN') || "N/A"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600">Type</p>
-                        <p className="font-semibold text-gray-900">{prop.type || "FLAT"}</p>
+                        <p className="text-sm text-stone-600">Type</p>
+                        <p className="font-semibold text-stone-900">{prop.type || "FLAT"}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600">Posted by</p>
-                        <p className="font-semibold text-gray-900">{prop.owner?.name || "Unknown"}</p>
+                        <p className="text-sm text-stone-600">Posted by</p>
+                        <p className="font-semibold text-stone-900">{prop.owner?.name || "Unknown"}</p>
                       </div>
                     </div>
 
                     {getRentalTerms(prop).length > 0 && (
-                      <p className="text-gray-700 text-sm mb-4">
+                      <p className="text-stone-700 text-sm mb-4">
                         {getRentalTerms(prop).map(([label, value]) => `${label}: ${value}`).join(' · ')}
                       </p>
                     )}
 
                     {prop.description && (
-                      <p className="text-gray-600 text-sm mb-4">{prop.description}</p>
+                      <p className="text-stone-600 text-sm mb-4">{prop.description}</p>
                     )}
                   </div>
 

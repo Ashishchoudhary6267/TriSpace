@@ -62,3 +62,19 @@ export const getRentalTerms = ({ termsConfirmed, electricity, rules }) => {
     ['Curfew', rules.hasCurfew ? 'Yes' : 'No'],
   ];
 };
+
+/**
+ * Short rent for tight spaces, such as ₹18k or ₹1.2L
+ */
+export const formatShortRent = (amount) =>
+  amount >= 100000
+    ? `₹${Number((amount / 100000).toFixed(1))}L`
+    : `₹${Number((amount / 1000).toFixed(1))}k`;
+
+/**
+ * Text for a home's layout, such as "2 BHK"
+ */
+export const getBhkLabel = (bhk) => {
+  if (!bhk || bhk === 'Studio') return bhk;
+  return `${bhk === '4' ? '4+' : bhk} BHK`;
+};

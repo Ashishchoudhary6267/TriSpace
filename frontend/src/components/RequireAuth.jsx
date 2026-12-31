@@ -8,8 +8,8 @@ function RequireAuth({ children, adminOnly = false }) {
   const { isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
 
-  if (!isAuthenticated) return <Navigate to="/" replace state={{ from: location.pathname }} />;
-  if (adminOnly && !isAdmin) return <Navigate to="/home" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (adminOnly && !isAdmin) return <Navigate to="/" replace />;
   return children;
 }
 

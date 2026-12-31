@@ -1,2 +1,61 @@
 /* Only scan src/ for class names */
 @import "tailwindcss" source("./");
+
+@theme {
+  --font-sans: "Anek Latin Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+
+  /* Page background: pale concrete, after Chandigarh's buildings */
+  --color-paper: #f3f2ec;
+
+  /* Deep green: the main colour for buttons, links and the map */
+  --color-brand-50: #edf4ef;
+  --color-brand-100: #d8e7dd;
+  --color-brand-200: #b3d0be;
+  --color-brand-300: #84b197;
+  --color-brand-400: #528b6b;
+  --color-brand-500: #33704f;
+  --color-brand-600: #1f5a3d;
+  --color-brand-700: #17472f;
+  --color-brand-800: #113624;
+  --color-brand-900: #0c2719;
+
+  /* Brick: only for the thing that is selected or saved */
+  --color-brick-500: #c4573a;
+  --color-brick-600: #a8432a;
+  --color-brick-700: #873420;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-stone-900);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brick-500);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

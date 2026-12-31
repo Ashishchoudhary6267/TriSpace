@@ -21,7 +21,7 @@ export const useFavorites = () => {
 
   const toggleFavorite = async (propertyId) => {
     if (!isAuthenticated) {
-      navigate('/', { state: { from: pathname + search } });
+      navigate('/login', { state: { from: pathname + search } });
       return;
     }
     try {

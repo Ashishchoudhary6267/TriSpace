@@ -1,157 +1,144 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronDown, Heart, Menu, X } from 'lucide-react';
+import Logo from './Logo';
 import { useAuth } from '../hooks/useAuth';
+
+const BROWSE_LINKS = [
+  { to: '/properties', label: 'All homes' },
+  { to: '/properties?type=Flat', label: 'Flats' },
+  { to: '/properties?type=Room', label: 'Rooms' },
+  { to: '/properties?type=PG', label: 'PGs' },
+];
+
+function AccountMenu({ user, links, onLogout }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  // Close when clicking elsewhere or pressing Escape
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const item = 'block w-full text-left px-4 py-2.5 hover:bg-stone-100';
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="flex items-center gap-1.5 px-3 py-2 rounded-lg font-semibold hover:bg-stone-200/70 transition-colors"
+      >
+        <span className="max-w-32 truncate">{user.name}</span>
+        <ChevronDown aria-hidden="true" className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl border border-stone-300 shadow-lg py-2 font-medium">
+          {links.map(({ to, label }) => (
+            <Link key={to} to={to} onClick={() => setOpen(false)} className={item}>{label}</Link>
+          ))}
+          <hr className="my-2 border-stone-200" />
+          <button onClick={onLogout} className={`${item} text-brick-700`}>Log out</button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Navbar() {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const { user, isAdmin, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  
-  const { user, logout } = useAuth();
 
   const handleLogout = () => {
+    setIsOpen(false);
     logout();
     navigate('/');
   };
 
-  // Mobile menu: go to a page and close the menu
-  const goTo = (path) => {
-    setIsOpen(false);
-    navigate(path);
-  };
+  const accountLinks = [
+    { to: '/my-listings', label: 'My Listings' },
+    { to: '/profile', label: 'Profile' },
+    ...(isAdmin ? [{ to: '/admin-dash', label: 'Admin Dashboard' }] : []),
+  ];
+
+  const mobileLink = 'block py-2.5 text-lg font-medium';
+  const close = () => setIsOpen(false);
 
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          {/* Logo */}
-          <div className="flex items-center cursor-pointer" onClick={() => navigate('/home')}>
-            <div className="text-3xl font-bold">
-              <span className="text-blue-600">Tri</span>
-              <span className="text-gray-900">Space</span>
-            </div>
-            <span className="ml-2 text-2xl">🏠</span>
-          </div>
+    <header className="bg-paper border-b border-stone-300 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        <Logo />
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-8">
-            <button onClick={() => navigate('/home')} className="text-gray-700 hover:text-blue-600 font-medium transition">Home</button>
-            <button onClick={() => navigate('/properties')} className="text-gray-700 hover:text-blue-600 font-medium transition">Properties</button>
-            <button onClick={() => navigate('/properties?type=Room')} className="text-gray-700 hover:text-blue-600 font-medium transition">Rooms</button>
-            <a href="#" className="text-gray-700 hover:text-blue-600 font-medium transition">About Us</a>
-            <a href="#" className="text-gray-700 hover:text-blue-600 font-medium transition">Contact</a>
-          </div>
-
-          {/* Right Side Actions */}
-          <div className="hidden md:flex items-center space-x-4">
-            <button onClick={() => navigate('/favorites')} aria-label="Saved homes" className="text-2xl text-gray-600 hover:text-red-500 transition">❤️</button>
-            
-            {user ? (
-              <div className="flex items-center space-x-4">
-                <button
-                  onClick={() => navigate('/post-property')}
-                  className="px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
-                >
-                  Post Property
-                </button>
-                <div className="relative group">
-                  <button className="px-4 py-2 text-gray-700 font-medium hover:text-blue-600">
-                    {user.name || 'Account'} ▼
-                  </button>
-                  <div className="absolute right-0 top-full w-48 bg-white rounded-lg shadow-lg py-2 hidden group-hover:block group-focus-within:block">
-                    <button onClick={() => navigate('/my-listings')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
-                      My Listings
-                    </button>
-                    <button onClick={() => navigate('/profile')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
-                      Profile
-                    </button>
-                    {user.role === 'admin' && (
-                      <button 
-                        onClick={() => navigate('/admin-dash')}
-                        className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
-                      >
-                        Admin Dashboard
-                      </button>
-                    )}
-                    <button
-                      onClick={handleLogout}
-                      className="block w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100"
-                    >
-                      Logout
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <button
-                onClick={() => navigate('/')}
-                className="px-6 py-2.5 border-2 border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition"
+        <nav aria-label="Browse" className="hidden md:flex items-center gap-1 mr-auto">
+          {BROWSE_LINKS.map(({ to, label }) => {
+            const current = pathname + search === to;
+            return (
+              <Link
+                key={to}
+                to={to}
+                aria-current={current ? 'page' : undefined}
+                className={`px-3 py-2 rounded-lg font-medium transition-colors ${current ? 'bg-stone-200 text-stone-900' : 'text-stone-700 hover:bg-stone-200/70'}`}
               >
-                Login / Signup
-              </button>
-            )}
-          </div>
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Menu"
-            className="md:hidden text-gray-700 text-2xl"
-          >
-            ☰
-          </button>
+        <div className="hidden md:flex items-center gap-2">
+          <Link to="/favorites" aria-label="Saved homes" className="p-2 rounded-lg text-stone-700 hover:bg-stone-200/70 transition-colors">
+            <Heart aria-hidden="true" className="w-5 h-5" />
+          </Link>
+          {user ? (
+            <AccountMenu user={user} links={accountLinks} onLogout={handleLogout} />
+          ) : (
+            <Link to="/login" className="px-3 py-2 rounded-lg font-semibold hover:bg-stone-200/70 transition-colors">Log in</Link>
+          )}
+          <Link to="/post-property" className="px-4 py-2 rounded-lg bg-brand-600 text-white font-semibold hover:bg-brand-700 transition-colors">
+            Post property
+          </Link>
         </div>
+
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label="Menu"
+          aria-expanded={isOpen}
+          className="md:hidden p-2 -mr-2"
+        >
+          {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
       </div>
 
-      {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden bg-gray-50 p-4 space-y-4">
-          <button onClick={() => goTo('/home')} className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium">Home</button>
-          <button onClick={() => goTo('/properties')} className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium">Properties</button>
-          <button onClick={() => goTo('/properties?type=Room')} className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium">Rooms</button>
-          <a href="#" className="block text-gray-700 hover:text-blue-600 font-medium">About Us</a>
-          <a href="#" className="block text-gray-700 hover:text-blue-600 font-medium">Contact</a>
-          <hr className="my-4" />
+        <nav aria-label="Menu" className="md:hidden border-t border-stone-300 px-4 py-4">
+          {BROWSE_LINKS.map(({ to, label }) => (
+            <Link key={to} to={to} onClick={close} className={mobileLink}>{label}</Link>
+          ))}
+          <hr className="my-3 border-stone-300" />
+          <Link to="/favorites" onClick={close} className={mobileLink}>Saved homes</Link>
+          {user && accountLinks.map(({ to, label }) => (
+            <Link key={to} to={to} onClick={close} className={mobileLink}>{label}</Link>
+          ))}
           {user ? (
-            <div className="space-y-2">
-              <button onClick={() => goTo('/post-property')} className="block w-full text-left text-blue-600 font-semibold">Post Property</button>
-              <button onClick={() => goTo('/my-listings')} className="block w-full text-left text-gray-700 font-medium">My Listings</button>
-              <button onClick={() => goTo('/favorites')} className="block w-full text-left text-gray-700 font-medium">Saved Homes</button>
-              <button onClick={() => goTo('/profile')} className="block w-full text-left text-gray-700 font-medium">Profile</button>
-              {user.role === 'admin' && (
-                <button 
-                  onClick={() => {
-                    navigate('/admin-dash');
-                    setIsOpen(false);
-                  }}
-                  className="block w-full text-left text-gray-700 font-medium"
-                >
-                  Admin Dashboard
-                </button>
-              )}
-              <button
-                onClick={() => {
-                  handleLogout();
-                  setIsOpen(false);
-                }}
-                className="block w-full text-left text-red-600 font-medium"
-              >
-                Logout
-              </button>
-            </div>
+            <button onClick={handleLogout} className={`${mobileLink} w-full text-left text-brick-700`}>Log out</button>
           ) : (
-            <button
-              onClick={() => {
-                navigate('/');
-                setIsOpen(false);
-              }}
-              className="block w-full text-center px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg"
-            >
-              Login / Signup
-            </button>
+            <Link to="/login" onClick={close} className={mobileLink}>Log in</Link>
           )}
-        </div>
+          <Link to="/post-property" onClick={close} className="block mt-3 px-4 py-3 rounded-lg bg-brand-600 text-white text-center font-semibold">
+            Post property
+          </Link>
+        </nav>
       )}
-    </nav>
+    </header>
   );
 }
 

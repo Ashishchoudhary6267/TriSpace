@@ -23,7 +23,7 @@ function RejectForm({ onReject, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} className="w-full sm:w-96 space-y-3">
-      <label htmlFor="reason" className="block font-semibold text-gray-900">
+      <label htmlFor="reason" className="block font-semibold text-stone-900">
         What should the owner fix?
       </label>
       <div className="flex flex-wrap gap-2">
@@ -32,7 +32,7 @@ function RejectForm({ onReject, onCancel }) {
             key={text}
             type="button"
             onClick={() => setReason(text)}
-            className="px-3 py-1 text-sm text-left rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition"
+            className="px-3 py-1 text-sm text-left rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-100 transition"
           >
             {text}
           </button>
@@ -47,17 +47,17 @@ function RejectForm({ onReject, onCancel }) {
         required
         autoFocus
         placeholder="The owner will see this message"
-        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+        className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
       />
       <div className="flex gap-3">
         <button
           type="submit"
           disabled={saving || !reason.trim()}
-          className="px-4 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition disabled:bg-gray-400"
+          className="px-4 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition disabled:bg-stone-400"
         >
           {saving ? 'Rejecting...' : 'Reject listing'}
         </button>
-        <button type="button" onClick={onCancel} className="px-4 py-2 font-semibold text-gray-700 hover:underline">
+        <button type="button" onClick={onCancel} className="px-4 py-2 font-semibold text-stone-700 hover:underline">
           Cancel
         </button>
       </div>

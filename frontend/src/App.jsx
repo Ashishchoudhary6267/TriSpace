@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Auth from './pages/Auth';
 import Home from './pages/Home';
 import Properties from './pages/Properties';
@@ -17,11 +17,11 @@ function App() {
     // Immediate updates: the search box is tied to the URL and would drop letters otherwise
     <Router useTransitions={false}>
       <Routes>
-        {/* If the URL is just '/', show the Auth page */}
-        <Route path="/" element={<Auth />} />
-        
-        {/* If the URL is '/home', show the Home page */}
-        <Route path="/home" element={<Home />} />
+        {/* The homepage. '/home' is its old address, kept for existing links */}
+        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Navigate to="/" replace />} />
+
+        <Route path="/login" element={<Auth />} />
 
         {/* If the URL is '/properties', show all properties */}
         <Route path="/properties" element={<Properties />} />

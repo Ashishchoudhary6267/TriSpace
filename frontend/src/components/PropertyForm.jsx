@@ -98,20 +98,20 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
+    <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg border border-stone-200 p-8">
       
       {/* Title Section */}
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Property Details</h2>
+        <h2 className="text-2xl font-bold text-stone-900 mb-6">Property Details</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Property Title *</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-2">Property Title *</label>
             <input 
               type="text" 
               name="title"
               placeholder="e.g. Luxury 2BHK Flat near IT Park"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
               value={formData.title}
               onChange={handleChange}
               required 
@@ -119,10 +119,10 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Property Type *</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-2">Property Type *</label>
             <select 
               name="type"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white"
               value={formData.type}
               onChange={handleChange}
             >
@@ -133,10 +133,10 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">BHK *</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-2">BHK *</label>
             <select 
               name="bhk"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white"
               value={formData.bhk}
               onChange={handleChange}
             >
@@ -150,26 +150,26 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Size (sq ft)</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-2">Size (sq ft)</label>
             <input 
               type="number" 
               name="size"
               min="1"
               placeholder="e.g. 800"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
               value={formData.size}
               onChange={handleChange}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Monthly Rent (₹) *</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-2">Monthly Rent (₹) *</label>
             <input 
               type="number" 
               name="monthlyRent"
               min="1"
               placeholder="e.g. 15000"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
               value={formData.monthlyRent}
               onChange={handleChange}
               required 
@@ -179,17 +179,17 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
       </div>
 
       {/* Location Section */}
-      <div className="mb-8 pb-8 border-b border-gray-200">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Location</h2>
+      <div className="mb-8 pb-8 border-b border-stone-200">
+        <h2 className="text-2xl font-bold text-stone-900 mb-6">Location</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Sector / Phase / Area *</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-2">Sector / Phase / Area *</label>
             <input 
               type="text" 
               name="sectorOrPhase"
               placeholder="e.g. Sector 62"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
               value={formData.sectorOrPhase}
               onChange={handleChange}
               required 
@@ -197,10 +197,10 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">City *</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-2">City *</label>
             <select 
               name="city"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white"
               value={formData.city}
               onChange={handleChange}
             >
@@ -211,13 +211,13 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
       </div>
 
       {/* Rental Terms Section */}
-      <div className="mb-8 pb-8 border-b border-gray-200">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Rental Terms</h2>
+      <div className="mb-8 pb-8 border-b border-stone-200">
+        <h2 className="text-2xl font-bold text-stone-900 mb-6">Rental Terms</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label htmlFor="electricity" className="block text-sm font-semibold text-gray-700 mb-2">Electricity *</label>
-            <select id="electricity" name="electricity" className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.electricity} onChange={handleChange} required>
+            <label htmlFor="electricity" className="block text-sm font-semibold text-stone-700 mb-2">Electricity *</label>
+            <select id="electricity" name="electricity" className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white" value={formData.electricity} onChange={handleChange} required>
               <option value="" disabled>Select</option>
               <option value="included">Included in rent</option>
               <option value="separate">Charged separately</option>
@@ -226,22 +226,22 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
 
           {formData.electricity === 'separate' && (
             <div>
-              <label htmlFor="perUnitRate" className="block text-sm font-semibold text-gray-700 mb-2">Rate per unit (₹)</label>
-              <input id="perUnitRate" type="number" name="perUnitRate" min="0.01" step="any" placeholder="e.g. 8" className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.perUnitRate} onChange={handleChange} />
+              <label htmlFor="perUnitRate" className="block text-sm font-semibold text-stone-700 mb-2">Rate per unit (₹)</label>
+              <input id="perUnitRate" type="number" name="perUnitRate" min="0.01" step="any" placeholder="e.g. 8" className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white" value={formData.perUnitRate} onChange={handleChange} />
             </div>
           )}
 
           <div>
-            <label htmlFor="tenants" className="block text-sm font-semibold text-gray-700 mb-2">Who can rent? *</label>
-            <select id="tenants" name="tenants" className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.tenants} onChange={handleChange} required>
+            <label htmlFor="tenants" className="block text-sm font-semibold text-stone-700 mb-2">Who can rent? *</label>
+            <select id="tenants" name="tenants" className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white" value={formData.tenants} onChange={handleChange} required>
               <option value="" disabled>Select</option>
               {Object.entries(TENANT_OPTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </div>
 
           <div>
-            <label htmlFor="curfew" className="block text-sm font-semibold text-gray-700 mb-2">Is there a curfew? *</label>
-            <select id="curfew" name="curfew" className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.curfew} onChange={handleChange} required>
+            <label htmlFor="curfew" className="block text-sm font-semibold text-stone-700 mb-2">Is there a curfew? *</label>
+            <select id="curfew" name="curfew" className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white" value={formData.curfew} onChange={handleChange} required>
               <option value="" disabled>Select</option>
               <option value="no">No</option>
               <option value="yes">Yes</option>
@@ -252,46 +252,46 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
 
       {/* Description Section */}
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Additional Information</h2>
+        <h2 className="text-2xl font-bold text-stone-900 mb-6">Additional Information</h2>
         
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Contact Mobile Number *</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-2">Contact Mobile Number *</label>
           <input
             type="tel"
             name="contactPhone"
             placeholder="e.g. 98765 43210"
-            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
             value={formData.contactPhone}
             onChange={handleChange}
             required
           />
-          <p className="mt-1 text-sm text-gray-500">Shown to logged-in tenants so they can call or WhatsApp you.</p>
+          <p className="mt-1 text-sm text-stone-500">Shown to logged-in tenants so they can call or WhatsApp you.</p>
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-2">Description</label>
           <textarea 
             name="description"
             maxLength={2000}
             placeholder="Describe your property, amenities, rules, etc..."
-            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none h-32 resize-none"
+            className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none h-32 resize-none"
             value={formData.description}
             onChange={handleChange}
           ></textarea>
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Property Images * (1 to 5, up to 5 MB each)</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-2">Property Images * (1 to 5, up to 5 MB each)</label>
           {savedImages.length > 0 && (
             <div className="flex flex-wrap gap-3 mb-3">
               {savedImages.map((img, index) => (
                 <div key={img} className="relative">
-                  <img src={getImageUrl(img)} alt={`Photo ${index + 1}`} className="w-28 h-20 object-cover rounded-lg border border-gray-200" />
+                  <img src={getImageUrl(img)} alt={`Photo ${index + 1}`} className="w-28 h-20 object-cover rounded-lg border border-stone-200" />
                   <button
                     type="button"
                     aria-label={`Remove photo ${index + 1}`}
                     onClick={() => setSavedImages(prev => prev.filter((i) => i !== img))}
-                    className="absolute -top-2 -right-2 w-6 h-6 bg-white border border-gray-300 rounded-full text-red-600 font-bold leading-none"
+                    className="absolute -top-2 -right-2 w-6 h-6 bg-white border border-stone-300 rounded-full text-red-600 font-bold leading-none"
                   >
                     &times;
                   </button>
@@ -316,15 +316,15 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
               });
               e.target.value = ''; // Reset input to allow selecting the same file again if removed
             }}
-            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"
           />
           {imageFiles.length > 0 && (
             <div className="mt-3 space-y-2">
-              <p className="text-sm text-gray-500 font-medium">Selected {imageFiles.length} file(s) (Max 5):</p>
+              <p className="text-sm text-stone-500 font-medium">Selected {imageFiles.length} file(s) (Max 5):</p>
               <div className="flex flex-col gap-2">
                 {imageFiles.map((file, index) => (
-                  <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded border border-gray-200">
-                    <span className="text-sm text-gray-700 truncate mr-2">{file.name}</span>
+                  <div key={index} className="flex items-center justify-between bg-stone-50 p-2 rounded border border-stone-200">
+                    <span className="text-sm text-stone-700 truncate mr-2">{file.name}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -342,12 +342,12 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Amenities (comma-separated)</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-2">Amenities (comma-separated)</label>
           <input 
             type="text" 
             name="amenities"
             placeholder="e.g. WiFi, AC, Parking, Gym, Security"
-            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
             value={formData.amenities}
             onChange={handleChange}
           />
@@ -355,8 +355,8 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
       </div>
 
       {/* Info Box */}
-      <div className="mb-8 p-4 bg-blue-50 border border-blue-200 rounded-xl">
-        <p className="text-sm text-blue-800">
+      <div className="mb-8 p-4 bg-brand-50 border border-brand-200 rounded-xl">
+        <p className="text-sm text-brand-800">
           <strong>ℹ️ Note:</strong> {note}
         </p>
       </div>
@@ -365,7 +365,7 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full px-6 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed text-lg"
+        className="w-full px-6 py-4 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 transition disabled:bg-stone-400 disabled:cursor-not-allowed text-lg"
       >
         {loading ? "Saving..." : submitLabel}
       </button>

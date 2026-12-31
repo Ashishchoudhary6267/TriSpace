@@ -10,7 +10,7 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   // Go back to the page that asked the visitor to log in
-  const returnTo = useLocation().state?.from || '/home';
+  const returnTo = useLocation().state?.from || '/';
   const { login } = useAuth();
 
   const handleLogin = async (e) => {
@@ -34,31 +34,31 @@ function Login() {
   };
 
   return (
-    <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 w-full max-w-md mx-auto">
-      <h2 className="text-3xl font-extrabold text-gray-900 mb-2">Welcome Back</h2>
-      <p className="text-gray-500 mb-8 font-medium">Log in to manage your TriSpace listings</p>
+    <div className="bg-white p-8 rounded-2xl shadow-xl border border-stone-100 w-full max-w-md mx-auto">
+      <h2 className="text-3xl font-extrabold text-stone-900 mb-2">Welcome Back</h2>
+      <p className="text-stone-500 mb-8 font-medium">Log in to manage your TriSpace listings</p>
       
       <form onSubmit={handleLogin} className="space-y-5">
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-1">Email Address</label>
           <input
             type="email"
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+            className="w-full p-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition"
             required
             disabled={loading}
           />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+          <label className="block text-sm font-semibold text-stone-700 mb-1">Password</label>
           <input
             type="password"
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+            className="w-full p-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition"
             required
             disabled={loading}
           />
@@ -66,7 +66,7 @@ function Login() {
         <button 
           type="submit" 
           disabled={loading}
-          className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition transform active:scale-95"
+          className="w-full py-4 bg-brand-600 hover:bg-brand-700 disabled:bg-brand-400 text-white font-bold rounded-xl shadow-lg shadow-brand-200 transition transform active:scale-95"
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>

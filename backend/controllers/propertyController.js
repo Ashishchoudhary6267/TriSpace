@@ -29,6 +29,7 @@ const applyOwnerFields = (property, data) => {
       genderAllowed: data.rules.genderAllowed,
     },
     termsConfirmed: true,
+    rejectionReason: undefined,
     status: PROPERTY_STATUS.PENDING,
   });
 };
@@ -130,15 +131,15 @@ const getPendingProperties = async (req, res) => {
  */
 const approveProperty = async (req, res) => {
   try {
-    const updated = await Property.findByIdAndUpdate(
-      req.params.id,
+    const updated = await Property.findOneAndUpdate(
+      { _id: req.params.id, status: PROPERTY_STATUS.PENDING },
       { status: PROPERTY_STATUS.APPROVED },
       { returnDocument: 'after' }
     );
 
     if (!updated) {
       return res.status(STATUS_CODES.NOT_FOUND).json({
-        message: MESSAGES.PROPERTY.NOT_FOUND,
+        message: MESSAGES.PROPERTY.NOT_PENDING,
       });
     }
 
@@ -157,18 +158,26 @@ const approveProperty = async (req, res) => {
 /**
  * Reject a property (Admin only)
  * The owner keeps it in My Listings and can edit it to resubmit
- * DELETE /api/properties/reject/:id
+ * PATCH /api/properties/reject/:id   body: { reason }
  * Requires: Authentication + Admin role
  */
 const rejectProperty = async (req, res) => {
   try {
-    const rejected = await Property.findByIdAndUpdate(req.params.id, {
-      status: PROPERTY_STATUS.REJECTED,
-    });
+    const reason = req.body?.reason;
+    if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 500) {
+      return res.status(STATUS_CODES.BAD_REQUEST).json({
+        message: 'Give a reason of up to 500 characters',
+      });
+    }
+
+    const rejected = await Property.findOneAndUpdate(
+      { _id: req.params.id, status: PROPERTY_STATUS.PENDING },
+      { status: PROPERTY_STATUS.REJECTED, rejectionReason: reason.trim() }
+    );
 
     if (!rejected) {
       return res.status(STATUS_CODES.NOT_FOUND).json({
-        message: MESSAGES.PROPERTY.NOT_FOUND,
+        message: MESSAGES.PROPERTY.NOT_PENDING,
       });
     }
 

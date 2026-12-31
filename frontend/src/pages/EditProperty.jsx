@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import RejectionReason from '../components/RejectionReason';
 import PropertyForm from '../components/PropertyForm';
 import { getMyProperties, updateProperty } from '../api/properties';
 
@@ -35,6 +36,7 @@ function EditProperty() {
 
         {error && <p className="text-red-600 font-semibold">{error}</p>}
         {!error && !property && <p className="text-gray-600">Loading listing...</p>}
+        {property && <div className="mb-6"><RejectionReason listing={property} /></div>}
         {property && (
           <PropertyForm
             property={property}

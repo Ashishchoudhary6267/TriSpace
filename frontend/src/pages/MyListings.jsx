@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import RejectionReason from '../components/RejectionReason';
 import { getImageUrl } from '../api/client';
 import { getMyProperties, setPropertyRented, deleteMyProperty } from '../api/properties';
 import { formatCurrency } from '../utils/helpers';
@@ -92,7 +93,8 @@ function MyListings() {
                     {listing.type} in {listing.address?.sectorOrPhase}, {listing.address?.city}
                   </p>
                   <p className="font-bold text-gray-900 mt-1">{formatCurrency(listing.monthlyRent)} per month</p>
-                  <p className="text-sm text-gray-500 mt-1">{status.note}</p>
+                  <p className="text-sm text-gray-500 mt-1 mb-3">{status.note}</p>
+                  <RejectionReason listing={listing} />
 
                   <div className="flex flex-wrap gap-2 mt-4">
                     {listing.status === 'Approved' && (

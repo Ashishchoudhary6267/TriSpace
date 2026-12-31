@@ -129,10 +129,11 @@ export const approveProperty = async (propertyId) => {
 /**
  * Reject a property (Admin only)
  */
-export const rejectProperty = async (propertyId) => {
+export const rejectProperty = async (propertyId, reason) => {
   return apiFetch(`/properties/reject/${propertyId}`, {
-    method: 'DELETE',
+    method: 'PATCH',
     headers: getAuthHeader(),
+    body: JSON.stringify({ reason }),
   });
 };
 

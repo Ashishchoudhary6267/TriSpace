@@ -35,6 +35,8 @@ const PropertySchema = new mongoose.Schema({
     enum: ['Pending', 'Approved', 'Rejected', 'Rented'], 
     default: 'Pending' 
   },
+  // Why an admin rejected the listing. Cleared when the owner resubmits it.
+  rejectionReason: { type: String },
   images: { 
     type: [String],
     validate: [v => v.length >= 1, 'At least one image is required']

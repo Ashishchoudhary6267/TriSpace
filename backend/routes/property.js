@@ -79,7 +79,7 @@ router.get('/admin/approved', authenticateToken, requireAdmin, getApprovedProper
 router.patch('/approve/:id', authenticateToken, requireAdmin, approveProperty);
 
 // ADMIN: Reject a property (Requires Admin)
-router.delete('/reject/:id', authenticateToken, requireAdmin, rejectProperty);
+router.patch('/reject/:id', authenticateToken, requireAdmin, rejectProperty);
 
 // ADMIN: Delete an approved property (Requires Admin)
 router.delete('/delete/:id', authenticateToken, requireAdmin, deleteApprovedProperty);

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import Navbar from '../components/Navbar';
+import RejectForm from '../components/RejectForm';
 import { getImageUrl } from '../api/client';
 import { getRentalTerms } from '../utils/helpers';
 import {
@@ -30,6 +31,7 @@ function AdminDashboard() {
   const [approvedList, setApprovedList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [rejectingId, setRejectingId] = useState(null);
   const [activeTab, setActiveTab] = useState('pending');
 
   // Load both pending and approved properties
@@ -66,9 +68,9 @@ function AdminDashboard() {
 
   const handleApprove = (id) => runAction(approveProperty, id, "✅ Property Approved and Live!");
 
-  const handleReject = (id) => {
-    if (!window.confirm("Are you sure you want to reject this property? The owner can edit it and send it for review again.")) return;
-    runAction(rejectProperty, id, "Property Rejected!");
+  const handleReject = async (id, reason) => {
+    await runAction((propertyId) => rejectProperty(propertyId, reason), id, "Property Rejected! The owner can see your reason.");
+    setRejectingId(null);
   };
 
   const handleDeleteApproved = (id) => {
@@ -196,6 +198,12 @@ function AdminDashboard() {
                   </div>
 
                   {/* Action Buttons */}
+                  {rejectingId === prop._id ? (
+                    <RejectForm
+                      onReject={(reason) => handleReject(prop._id, reason)}
+                      onCancel={() => setRejectingId(null)}
+                    />
+                  ) : (
                   <div className="flex gap-3 flex-shrink-0">
                     <button
                       onClick={() => handleApprove(prop._id)}
@@ -204,12 +212,13 @@ function AdminDashboard() {
                       ✅ Approve
                     </button>
                     <button
-                      onClick={() => handleReject(prop._id)}
+                      onClick={() => setRejectingId(prop._id)}
                       className="px-6 py-3 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition transform active:scale-95"
                     >
                       ❌ Reject
                     </button>
                   </div>
+                  )}
                 </div>
               ))}
             </div>

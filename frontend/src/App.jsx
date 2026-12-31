@@ -5,6 +5,8 @@ import Properties from './pages/Properties';
 import AdminDashboard from './pages/AdminDashboard';
 import PostProperty from './pages/PostProperty';
 import Favorites from './pages/Favorites';
+import MyListings from './pages/MyListings';
+import EditProperty from './pages/EditProperty';
 import NotFound from './pages/NotFound';
 import RequireAuth from './components/RequireAuth';
 
@@ -30,6 +32,10 @@ function App() {
 
         {/* If the URL is '/favorites', show the user's saved homes */}
         <Route path="/favorites" element={<RequireAuth><Favorites /></RequireAuth>} />
+
+        {/* The user's own listings */}
+        <Route path="/my-listings" element={<RequireAuth><MyListings /></RequireAuth>} />
+        <Route path="/my-listings/:id/edit" element={<RequireAuth><EditProperty /></RequireAuth>} />
 
         {/* Any other URL */}
         <Route path="*" element={<NotFound />} />

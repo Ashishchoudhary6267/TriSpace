@@ -41,4 +41,5 @@ export const PROPERTY_STATUS = {
   PENDING: 'Pending',
   APPROVED: 'Approved',
   REJECTED: 'Rejected',
+  RENTED: 'Rented',
 };

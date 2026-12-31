@@ -12,6 +12,47 @@ export const addProperty = async (propertyData) => {
 };
 
 /**
+ * Get the logged-in user's own listings
+ */
+export const getMyProperties = async () => {
+  return apiFetch('/properties/mine', {
+    headers: getAuthHeader(),
+  });
+};
+
+/**
+ * Edit your own listing
+ */
+export const updateProperty = async (propertyId, propertyData) => {
+  return apiFetch(`/properties/${propertyId}`, {
+    method: 'PUT',
+    headers: getAuthHeader(),
+    body: JSON.stringify(propertyData),
+  });
+};
+
+/**
+ * Mark your own listing as rented (true) or available (false)
+ */
+export const setPropertyRented = async (propertyId, rented) => {
+  return apiFetch(`/properties/${propertyId}/rented`, {
+    method: 'PATCH',
+    headers: getAuthHeader(),
+    body: JSON.stringify({ rented }),
+  });
+};
+
+/**
+ * Delete your own listing
+ */
+export const deleteMyProperty = async (propertyId) => {
+  return apiFetch(`/properties/${propertyId}`, {
+    method: 'DELETE',
+    headers: getAuthHeader(),
+  });
+};
+
+/**
  * Upload property images. Returns { imageUrls }
  */
 export const uploadPropertyImages = async (files) => {

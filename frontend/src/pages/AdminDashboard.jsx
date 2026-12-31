@@ -66,8 +66,8 @@ function AdminDashboard() {
   const handleApprove = (id) => runAction(approveProperty, id, "✅ Property Approved and Live!");
 
   const handleReject = (id) => {
-    if (!window.confirm("Are you sure you want to reject this property? It will be permanently removed.")) return;
-    runAction(rejectProperty, id, "Property Rejected and Removed!");
+    if (!window.confirm("Are you sure you want to reject this property? The owner can edit it and send it for review again.")) return;
+    runAction(rejectProperty, id, "Property Rejected!");
   };
 
   const handleDeleteApproved = (id) => {

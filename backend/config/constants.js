@@ -15,7 +15,7 @@ const MESSAGES = {
   PROPERTY: {
     ADDED_SUCCESS: 'Property listed successfully!',
     APPROVED: 'Property Approved!',
-    REJECTED: 'Property Rejected and Removed!',
+    REJECTED: 'Property Rejected!',
     NOT_FOUND: 'Property not found!',
     FETCH_SUCCESS: 'Properties fetched successfully!',
   },
@@ -51,6 +51,7 @@ const PROPERTY_STATUS = {
   PENDING: 'Pending',
   APPROVED: 'Approved',
   REJECTED: 'Rejected',
+  RENTED: 'Rented',
 };
 
 // User Roles

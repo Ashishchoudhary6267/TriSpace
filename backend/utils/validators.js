@@ -29,7 +29,8 @@ const validateRegister = ({ name, email, password, phone }) => {
   return errors;
 };
 
-const validateProperty = (data) => {
+// 'currentImages' are the photos a listing already has when it is being edited
+const validateProperty = (data, currentImages = []) => {
   const errors = [];
   if (!isText(data.title)) errors.push('Property title is required');
   if (!PROPERTY_TYPES.includes(data.type)) errors.push('Valid property type is required');
@@ -40,13 +41,14 @@ const validateProperty = (data) => {
   if (data.bhk && !BHK_OPTIONS.includes(data.bhk)) errors.push('Valid BHK is required');
   if (data.size && !(Number(data.size) > 0)) errors.push('Size must be a positive number');
 
-  // Only accept files that came from our own upload endpoint
+  // Only accept files from our own upload endpoint, or photos already on the listing
   const images = data.images;
   const imagesOk =
     Array.isArray(images) &&
     images.length >= 1 &&
     images.length <= MAX_IMAGES &&
-    images.every((i) => typeof i === 'string' && /^\/uploads\/properties\/[\w.-]+$/.test(i));
+    images.every((i) => currentImages.includes(i) ||
+      (typeof i === 'string' && /^\/uploads\/properties\/[\w.-]+$/.test(i)));
   if (!imagesOk) errors.push(`Upload between 1 and ${MAX_IMAGES} images`);
 
   return errors;

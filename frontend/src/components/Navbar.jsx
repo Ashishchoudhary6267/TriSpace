@@ -57,7 +57,10 @@ function Navbar() {
                   <button className="px-4 py-2 text-gray-700 font-medium hover:text-blue-600">
                     {user.name || 'Account'} ▼
                   </button>
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 hidden group-hover:block">
+                  <div className="absolute right-0 top-full w-48 bg-white rounded-lg shadow-lg py-2 hidden group-hover:block group-focus-within:block">
+                    <button onClick={() => navigate('/my-listings')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
+                      My Listings
+                    </button>
                     <button className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
                       Profile
                     </button>
@@ -111,6 +114,7 @@ function Navbar() {
           {user ? (
             <div className="space-y-2">
               <button onClick={() => goTo('/post-property')} className="block w-full text-left text-blue-600 font-semibold">Post Property</button>
+              <button onClick={() => goTo('/my-listings')} className="block w-full text-left text-gray-700 font-medium">My Listings</button>
               <button onClick={() => goTo('/favorites')} className="block w-full text-left text-gray-700 font-medium">Saved Homes</button>
               <button className="block w-full text-left text-gray-700 font-medium">Profile</button>
               {user.role === 'admin' && (

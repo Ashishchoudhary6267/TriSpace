@@ -15,6 +15,10 @@ const {
   getApprovedProperties,
   deleteApprovedProperty,
   getOwnerContact,
+  getMyProperties,
+  updateMyProperty,
+  setRented,
+  deleteMyProperty,
 } = require('../controllers/propertyController');
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
 const { MAX_IMAGES } = require('../utils/validators');
@@ -84,6 +88,12 @@ router.post('/favorite/:id', authenticateToken, toggleFavorite);
 
 // USER: Get user's favorite properties (Requires authentication)
 router.get('/favorites', authenticateToken, getFavorites);
+
+// OWNER: Manage your own listings (Requires authentication)
+router.get('/mine', authenticateToken, getMyProperties);
+router.put('/:id', authenticateToken, updateMyProperty);
+router.patch('/:id/rented', authenticateToken, setRented);
+router.delete('/:id', authenticateToken, deleteMyProperty);
 
 // USER: Get the owner's contact details (Requires authentication)
 router.get('/:id/contact', authenticateToken, getOwnerContact);

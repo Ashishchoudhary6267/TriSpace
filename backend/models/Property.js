@@ -29,7 +29,7 @@ const PropertySchema = new mongoose.Schema({
   } ,
   status: { 
     type: String, 
-    enum: ['Pending', 'Approved', 'Rejected'], 
+    enum: ['Pending', 'Approved', 'Rejected', 'Rented'], 
     default: 'Pending' 
   },
   images: { 

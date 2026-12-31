@@ -1,6 +1,7 @@
 const Property = require('../models/Property');
 const User = require('../models/User');
 const { MESSAGES, STATUS_CODES, PROPERTY_STATUS } = require('../config/constants');
+const { validateProperty, normalizePhone } = require('../utils/validators');
 
 /**
  * Add a new property
@@ -9,18 +10,60 @@ const { MESSAGES, STATUS_CODES, PROPERTY_STATUS } = require('../config/constants
  */
 const addProperty = async (req, res) => {
   try {
+    const data = req.body || {};
+    const errors = validateProperty(data);
+
+    const owner = await User.findById(req.user.id);
+    if (!owner) {
+      return res.status(STATUS_CODES.UNAUTHORIZED).json({
+        message: MESSAGES.AUTH.USER_NOT_FOUND,
+      });
+    }
+
+    // Tenants need a way to reach the owner
+    const phone = normalizePhone(data.contactPhone || owner.phone);
+    if (!phone) errors.push('Enter a valid 10-digit mobile number');
+
+    if (errors.length > 0) {
+      return res.status(STATUS_CODES.BAD_REQUEST).json({ message: errors.join('. ') });
+    }
+
+    // Copy only the fields an owner may set. 'status' is never taken from the
+    // request, so every listing starts as Pending.
     const newProperty = new Property({
-      ...req.body,
-      owner: req.user.id,
+      owner: owner._id,
+      title: data.title.trim(),
+      type: data.type,
+      bhk: data.bhk || undefined,
+      size: data.size || undefined,
+      description: data.description,
+      amenities: Array.isArray(data.amenities) ? data.amenities.filter(Boolean) : [],
+      address: {
+        sectorOrPhase: data.address.sectorOrPhase.trim(),
+        city: data.address.city.trim(),
+      },
+      monthlyRent: data.monthlyRent,
+      electricity: data.electricity,
+      rules: data.rules,
+      images: data.images,
+      image: data.images[0],
     });
 
     await newProperty.save();
+
+    if (owner.phone !== phone) {
+      owner.phone = phone;
+      await owner.save();
+    }
 
     res.status(STATUS_CODES.CREATED).json({
       message: MESSAGES.PROPERTY.ADDED_SUCCESS,
       property: newProperty,
     });
   } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(STATUS_CODES.BAD_REQUEST).json({ message: error.message });
+    }
     console.error('Add property error:', error);
     res.status(STATUS_CODES.SERVER_ERROR).json({
       message: MESSAGES.ERRORS.SERVER_ERROR,
@@ -37,7 +80,7 @@ const getAllApprovedProperties = async (req, res) => {
   try {
     const properties = await Property.find({
       status: PROPERTY_STATUS.APPROVED,
-    }).populate('owner', 'name email phone');
+    }).populate('owner', 'name');
 
     res.status(STATUS_CODES.SUCCESS).json(properties);
   } catch (error) {
@@ -148,6 +191,15 @@ const toggleFavorite = async (req, res) => {
     if (favIndex > -1) {
       user.favorites.splice(favIndex, 1);
     } else {
+      const property = await Property.exists({
+        _id: propertyId,
+        status: PROPERTY_STATUS.APPROVED,
+      });
+      if (!property) {
+        return res.status(STATUS_CODES.NOT_FOUND).json({
+          message: MESSAGES.PROPERTY.NOT_FOUND,
+        });
+      }
       user.favorites.push(propertyId);
       isFavorited = true;
     }
@@ -179,7 +231,7 @@ const getFavorites = async (req, res) => {
     const userId = req.user.id;
     const user = await User.findById(userId).populate({
       path: 'favorites',
-      populate: { path: 'owner', select: 'name email phone' },
+      populate: { path: 'owner', select: 'name' },
     });
 
     if (!user) {
@@ -243,7 +295,40 @@ const deleteApprovedProperty = async (req, res) => {
   }
 };
 
+/**
+ * Get the owner's contact details for an approved property
+ * GET /api/properties/:id/contact
+ * Requires: Authentication
+ */
+const getOwnerContact = async (req, res) => {
+  try {
+    const property = await Property.findOne({
+      _id: req.params.id,
+      status: PROPERTY_STATUS.APPROVED,
+    }).populate('owner', 'name email phone');
+
+    if (!property?.owner) {
+      return res.status(STATUS_CODES.NOT_FOUND).json({
+        message: 'Owner details are not available',
+      });
+    }
+
+    const { name, email, phone } = property.owner;
+    res.status(STATUS_CODES.SUCCESS).json({
+      name,
+      email,
+      phone: normalizePhone(phone) || phone,
+    });
+  } catch (error) {
+    console.error('Fetch owner contact error:', error);
+    res.status(STATUS_CODES.SERVER_ERROR).json({
+      message: MESSAGES.ERRORS.SERVER_ERROR,
+    });
+  }
+};
+
 module.exports = {
+  getOwnerContact,
   addProperty,
   getAllApprovedProperties,
   getPendingProperties,

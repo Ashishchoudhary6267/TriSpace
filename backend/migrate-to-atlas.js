@@ -6,51 +6,9 @@ dotenv.config();
 // Local MongoDB URI
 const LOCAL_MONGO_URI = 'mongodb://127.0.0.1:27017/trispace';
 
-// Define User Schema
-const UserSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  phone: { type: String },
-  role: { 
-    type: String, 
-    enum: ['Tenant', 'admin'], 
-    default: 'Tenant' 
-  },
-  favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Property' }]
-}, { timestamps: true });
-
-const PropertySchema = new mongoose.Schema({
-  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  title: { type: String, required: true },
-  type: { type: String, enum: ['Flat', 'PG', 'Room'], required: true },
-  address: {
-    sectorOrPhase: { type: String, required: true },
-    city: { type: String, required: true },
-    coordinates: {
-      lat: { type: Number },
-      lng: { type: Number }
-    }
-  },
-  monthlyRent: { type: Number, required: true },
-  electricity: {
-    isIncluded: { type: Boolean, default: false },
-    perUnitRate: { type: Number }
-  },
-  rules: {
-    hasCurfew: { type: Boolean, default: false },
-    genderAllowed: { type: String, default: 'Anyone' }
-  },
-  status: { 
-    type: String, 
-    enum: ['Pending', 'Approved', 'Rejected'], 
-    default: 'Pending' 
-  },
-  image: { 
-    type: String, 
-    default: null 
-  }
-}, { timestamps: true });
+// Use the app's own schemas so no field is lost
+const UserSchema = require('./models/User').schema;
+const PropertySchema = require('./models/Property').schema;
 
 async function migrateToAtlas() {
   let localConnection = null;
@@ -89,15 +47,19 @@ async function migrateToAtlas() {
 
     // Migrate users
     console.log('📤 Migrating users to Atlas...');
+    // Local user id -> Atlas user id, so properties keep the right owner
+    const userIds = new Map();
     for (let user of users) {
       const userExists = await AtlasUser.findOne({ email: user.email });
       
       if (userExists) {
+        userIds.set(String(user._id), userExists._id);
         console.log(`⏭️  ${user.email} - Already exists in Atlas, skipping...`);
         continue;
       }
 
       const newUser = new AtlasUser({
+        _id: user._id,
         name: user.name,
         email: user.email,
         password: user.password,
@@ -109,6 +71,7 @@ async function migrateToAtlas() {
       });
 
       await newUser.save();
+      userIds.set(String(user._id), newUser._id);
       console.log(`✅ Migrated user: ${user.email}`);
     }
 
@@ -127,22 +90,16 @@ async function migrateToAtlas() {
           continue;
         }
 
+        const data = property.toObject();
         const newProperty = new AtlasProperty({
-          _id: property._id,
-          owner: property.owner,
-          title: property.title,
-          type: property.type,
-          address: property.address,
-          monthlyRent: property.monthlyRent,
-          electricity: property.electricity,
-          rules: property.rules,
-          status: property.status,
-          image: property.image,
-          createdAt: property.createdAt,
-          updatedAt: property.updatedAt,
+          ...data,
+          owner: userIds.get(String(property.owner)) || property.owner,
+          // Older listings only have the single 'image' field
+          images: data.images?.length ? data.images : [data.image].filter(Boolean),
         });
 
-        await newProperty.save();
+        // Some old listings have no image, which the current schema would refuse
+        await newProperty.save({ validateBeforeSave: false });
         console.log(`✅ Migrated property: ${property.title}`);
       }
     }

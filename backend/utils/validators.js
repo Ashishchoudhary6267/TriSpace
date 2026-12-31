@@ -1,68 +1,64 @@
-/**
- * Validate email format
- */
-const isValidEmail = (email) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
+const PROPERTY_TYPES = ['Flat', 'PG', 'Room', 'House'];
+const BHK_OPTIONS = ['1', '2', '3', '4', 'Studio'];
+const MAX_IMAGES = 5;
+
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
+const isValidEmail = (email) =>
+  typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+const isValidPassword = (password) =>
+  typeof password === 'string' && password.length >= 6;
 
 /**
- * Validate password strength
- * Min 6 characters
+ * Convert an Indian mobile number to +91XXXXXXXXXX.
+ * Returns null when the number is not valid.
  */
-const isValidPassword = (password) => {
-  return password && password.length >= 6;
+const normalizePhone = (phone) => {
+  const digits = String(phone ?? '').replace(/\D/g, '');
+  const match = digits.match(/^(?:91|0)?([6-9]\d{9})$/);
+  return match ? `+91${match[1]}` : null;
 };
 
-/**
- * Validate required fields
- */
-const validateRegister = (name, email, password) => {
+const validateRegister = ({ name, email, password, phone }) => {
   const errors = [];
-
-  if (!name || name.trim() === '') {
-    errors.push('Name is required');
-  }
-
-  if (!email || !isValidEmail(email)) {
-    errors.push('Valid email is required');
-  }
-
-  if (!isValidPassword(password)) {
-    errors.push('Password must be at least 6 characters');
-  }
-
+  if (!isText(name)) errors.push('Name is required');
+  if (!isValidEmail(email)) errors.push('Valid email is required');
+  if (!isValidPassword(password)) errors.push('Password must be at least 6 characters');
+  if (phone && !normalizePhone(phone)) errors.push('Enter a valid 10-digit mobile number');
   return errors;
 };
 
-/**
- * Validate property data
- */
-const validateProperty = (propertyData) => {
+const validateProperty = (data) => {
   const errors = [];
-
-  if (!propertyData.title || propertyData.title.trim() === '') {
-    errors.push('Property title is required');
+  if (!isText(data.title)) errors.push('Property title is required');
+  if (!PROPERTY_TYPES.includes(data.type)) errors.push('Valid property type is required');
+  if (!(Number(data.monthlyRent) > 0)) errors.push('Valid monthly rent is required');
+  if (!isText(data.address?.sectorOrPhase) || !isText(data.address?.city)) {
+    errors.push('Sector and city are required');
   }
+  if (data.bhk && !BHK_OPTIONS.includes(data.bhk)) errors.push('Valid BHK is required');
+  if (data.size && !(Number(data.size) > 0)) errors.push('Size must be a positive number');
 
-  if (!propertyData.type) {
-    errors.push('Property type is required');
-  }
-
-  if (!propertyData.monthlyRent || propertyData.monthlyRent <= 0) {
-    errors.push('Valid monthly rent is required');
-  }
-
-  if (!propertyData.address) {
-    errors.push('Address is required');
-  }
+  // Only accept files that came from our own upload endpoint
+  const images = data.images;
+  const imagesOk =
+    Array.isArray(images) &&
+    images.length >= 1 &&
+    images.length <= MAX_IMAGES &&
+    images.every((i) => typeof i === 'string' && /^\/uploads\/properties\/[\w.-]+$/.test(i));
+  if (!imagesOk) errors.push(`Upload between 1 and ${MAX_IMAGES} images`);
 
   return errors;
 };
 
 module.exports = {
+  PROPERTY_TYPES,
+  BHK_OPTIONS,
+  MAX_IMAGES,
   isValidEmail,
   isValidPassword,
+  normalizePhone,
   validateRegister,
   validateProperty,
 };

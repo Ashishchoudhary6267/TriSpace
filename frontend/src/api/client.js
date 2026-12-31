@@ -5,27 +5,30 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
  * Generic fetch wrapper with error handling
  */
 const apiFetch = async (endpoint, options = {}) => {
-  try {
-    const url = `${API_BASE_URL}${endpoint}`;
-    const response = await fetch(url, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'API Error');
-    }
-
-    return data;
-  } catch (error) {
-    console.error('API Error:', error);
-    throw error;
+  const headers = { ...options.headers };
+  // The browser sets the right Content-Type for file uploads by itself
+  if (options.body && !(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
   }
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
+  } catch {
+    throw new Error('Could not reach the server. Please check your connection.');
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    // Logged in, but the session is no longer valid
+    if (response.status === 401 && headers.Authorization) {
+      window.dispatchEvent(new Event('session-expired'));
+    }
+    throw new Error(data?.message || 'Something went wrong. Please try again.');
+  }
+
+  return data;
 };
 
 /**
@@ -36,4 +39,10 @@ const getAuthHeader = () => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-export { apiFetch, getAuthHeader, API_BASE_URL };
+/**
+ * Turn an uploaded image path into a full URL
+ */
+const getImageUrl = (url) =>
+  url?.startsWith('/uploads') ? `${API_BASE_URL.replace(/\/api\/?$/, '')}${url}` : url;
+
+export { apiFetch, getAuthHeader, getImageUrl, API_BASE_URL };

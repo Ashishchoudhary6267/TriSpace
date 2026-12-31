@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CITIES, PROPERTY_TYPES, RENT_LIMITS } from '../utils/constants';
 
 function HeroSection() {
   const navigate = useNavigate();
@@ -20,17 +21,11 @@ function HeroSection() {
     if (searchType) {
       params.append('type', searchType);
     }
-    if (searchLocation.trim()) {
-      params.append('city', searchLocation.trim());
+    if (searchLocation) {
+      params.append('city', searchLocation);
     }
     if (searchPrice) {
-      // Map price ranges to max values
-      const priceMap = {
-        '₹5,000 - ₹10,000': '10000',
-        '₹10,000 - ₹20,000': '20000',
-        '₹20,000+': '50000'
-      };
-      params.append('maxRent', priceMap[searchPrice] || searchPrice);
+      params.append('maxRent', searchPrice);
     }
     
     // Navigate to properties page with filters
@@ -58,10 +53,10 @@ function HeroSection() {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 mb-12">
-              <button className="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition shadow-lg">
+              <button onClick={() => navigate('/properties')} className="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition shadow-lg">
                 🔍 Explore Properties
               </button>
-              <button className="px-8 py-4 border-2 border-gray-300 text-gray-700 font-bold rounded-xl hover:border-blue-600 hover:text-blue-600 transition">
+              <button onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })} className="px-8 py-4 border-2 border-gray-300 text-gray-700 font-bold rounded-xl hover:border-blue-600 hover:text-blue-600 transition">
                 ❓ How it Works
               </button>
             </div>
@@ -98,7 +93,7 @@ function HeroSection() {
               <label className="block text-sm font-semibold text-gray-700 mb-2">What are you looking for?</label>
               <input
                 type="text"
-                placeholder="Flat, Room, PG, House..."
+                placeholder="Sector, area or title"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
@@ -107,13 +102,14 @@ function HeroSection() {
             
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">📍 Location</label>
-              <input
-                type="text"
-                placeholder="Mohali, Punjab"
+              <select
                 value={searchLocation}
                 onChange={(e) => setSearchLocation(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-              />
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+              >
+                <option value="">All Cities</option>
+                {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
+              </select>
             </div>
 
             <div>
@@ -123,9 +119,7 @@ function HeroSection() {
                 onChange={(e) => setSearchType(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                 <option value="">All Types</option>
-                <option value="Flat">Flat</option>
-                <option value="Room">Room</option>
-                <option value="PG">PG</option>
+                {PROPERTY_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
               </select>
             </div>
 
@@ -137,9 +131,7 @@ function HeroSection() {
                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white"
               >
                 <option value="">Any Budget</option>
-                <option value="₹5,000 - ₹10,000">₹5,000 - ₹10,000</option>
-                <option value="₹10,000 - ₹20,000">₹10,000 - ₹20,000</option>
-                <option value="₹20,000+">₹20,000+</option>
+                {RENT_LIMITS.map((rent) => <option key={rent} value={rent}>Up to ₹{rent.toLocaleString('en-IN')}</option>)}
               </select>
             </div>
 

@@ -5,75 +5,25 @@ import HeroSection from '../components/HeroSection';
 import FeaturesSection from '../components/FeaturesSection';
 import PropertyCard from '../components/PropertyCard';
 import PropertyDetailsModal from '../components/PropertyDetailsModal';
+import HowItWorksSection from '../components/HowItWorksSection';
+import { getAllProperties } from '../api/properties';
+import { useAuth } from '../hooks/useAuth';
+import { useFavorites } from '../hooks/useFavorites';
 
 function Home() {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('user'));
+  const { user } = useAuth();
+  const { favorites, toggleFavorite } = useFavorites();
   const [properties, setProperties] = useState([]);
   const [selectedProperty, setSelectedProperty] = useState(null);
-  const [userFavorites, setUserFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // Fetch all properties
-  const fetchProperties = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/properties/all`);
-      const data = await response.json();
-      setProperties(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error("Error loading properties:", err);
-      setProperties([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fetch user favorites
-  const fetchFavorites = async () => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/properties/favorites`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const data = await response.json();
-      if (Array.isArray(data)) {
-        setUserFavorites(data.map(fav => fav._id));
-      }
-    } catch (err) {
-      console.error("Error fetching favorites:", err);
-    }
-  };
-
-  // Toggle favorite
-  const handleToggleFavorite = async (propertyId) => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      alert("Please log in to manage your favorites!");
-      navigate('/');
-      return;
-    }
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/properties/favorite/${propertyId}`,
-        {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
-        }
-      );
-      const data = await response.json();
-      if (response.ok) {
-        setUserFavorites(data.favorites || []);
-      }
-    } catch (err) {
-      console.error("Error toggling favorite:", err);
-    }
-  };
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    fetchProperties();
-    fetchFavorites();
+    getAllProperties()
+      .then(setProperties)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -87,6 +37,8 @@ function Home() {
       {/* Features Section */}
       <FeaturesSection />
 
+      <HowItWorksSection />
+
       {/* Popular Listings Section */}
       <section className="py-16 sm:py-20 bg-gray-50 w-full">
         <div className="w-full px-4 sm:px-6 lg:px-12">
@@ -96,9 +48,9 @@ function Home() {
               <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">Popular Listings</h2>
               <p className="text-gray-600">Check out our most viewed properties</p>
             </div>
-            <a href="#" className="text-blue-600 font-semibold hover:text-blue-700 text-lg whitespace-nowrap">
+            <button onClick={() => navigate('/properties')} className="text-blue-600 font-semibold hover:text-blue-700 text-lg whitespace-nowrap text-left">
               View All →
-            </a>
+            </button>
           </div>
 
           {/* Loading State */}
@@ -115,7 +67,7 @@ function Home() {
           {!loading && properties.length === 0 && (
             <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-300">
               <p className="text-2xl mb-2">🏚️</p>
-              <p className="text-gray-600 text-lg">No properties available yet</p>
+              <p className="text-gray-600 text-lg">{error || 'No properties available yet'}</p>
             </div>
           )}
 
@@ -126,8 +78,8 @@ function Home() {
                 <PropertyCard
                   key={property._id}
                   property={property}
-                  isFavorite={userFavorites.includes(property._id)}
-                  onFavoriteClick={handleToggleFavorite}
+                  isFavorite={favorites.includes(property._id)}
+                  onFavoriteClick={toggleFavorite}
                   onDetailsClick={setSelectedProperty}
                 />
               ))}
@@ -207,8 +159,6 @@ function Home() {
         <PropertyDetailsModal
           property={selectedProperty}
           onClose={() => setSelectedProperty(null)}
-          isFavorite={userFavorites.includes(selectedProperty._id)}
-          onFavoriteClick={() => handleToggleFavorite(selectedProperty._id)}
         />
       )}
     </div>

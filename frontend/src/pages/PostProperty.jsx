@@ -1,18 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import { addProperty, uploadPropertyImages } from '../api/properties';
+import { useAuth } from '../hooks/useAuth';
+import { CITIES, PROPERTY_TYPES } from '../utils/constants';
 
 function PostProperty() {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('user'));
+  const { user, token, login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [imageFiles, setImageFiles] = useState([]);
-
-  // Redirect if not logged in
-  if (!user) {
-    navigate('/');
-    return null;
-  }
 
   const [formData, setFormData] = useState({
     title: '',
@@ -23,7 +20,8 @@ function PostProperty() {
     bhk: '1',
     size: '',
     description: '',
-    amenities: ''
+    amenities: '',
+    contactPhone: user.phone || ''
   });
 
   const handleChange = (e) => {
@@ -37,93 +35,38 @@ function PostProperty() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!user?.id) {
-      alert("Please login again to post a property.");
+    if (imageFiles.length === 0) {
+      alert("Please select at least 1 image (up to 5).");
       return;
     }
 
     setLoading(true);
 
     try {
-      const token = localStorage.getItem('token');
-      
-      if (imageFiles.length === 0) {
-        alert("Please select at least 1 image (up to 5).");
-        setLoading(false);
-        return;
-      }
+      const { imageUrls } = await uploadPropertyImages(imageFiles);
 
-      let imageUrls = [];
-
-      // Upload images first
-      const uploadFormData = new FormData();
-      imageFiles.forEach(file => uploadFormData.append('images', file));
-
-      const uploadRes = await fetch(`${import.meta.env.VITE_API_URL}/properties/upload`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
+      await addProperty({
+        title: formData.title,
+        type: formData.type,
+        monthlyRent: Number(formData.monthlyRent),
+        contactPhone: formData.contactPhone,
+        address: {
+          sectorOrPhase: formData.sectorOrPhase,
+          city: formData.city
         },
-        body: uploadFormData
+        bhk: formData.bhk,
+        size: formData.size ? Number(formData.size) : undefined,
+        description: formData.description,
+        amenities: formData.amenities.split(',').map(a => a.trim()).filter(Boolean),
+        images: imageUrls
       });
 
-      if (uploadRes.ok) {
-        const uploadData = await uploadRes.json();
-        imageUrls = uploadData.imageUrls;
-      } else {
-        const errorData = await uploadRes.json();
-        alert("❌ Image upload failed: " + (errorData.error || "Unknown error"));
-        setLoading(false);
-        return;
-      }
-
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/properties/add`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          title: formData.title,
-          type: formData.type,
-          monthlyRent: parseInt(formData.monthlyRent),
-          owner: user.id,
-          address: {
-            sectorOrPhase: formData.sectorOrPhase,
-            city: formData.city
-          },
-          bhk: formData.bhk,
-          size: formData.size ? parseInt(formData.size) : null,
-          description: formData.description,
-          amenities: formData.amenities ? formData.amenities.split(',').map(a => a.trim()) : [],
-          images: imageUrls,
-          image: imageUrls.length > 0 ? imageUrls[0] : null
-        })
-      });
-
-      if (response.ok) {
-        alert("✅ Property posted successfully! It's now pending admin review.");
-        setFormData({
-          title: '',
-          type: 'Flat',
-          sectorOrPhase: '',
-          city: 'Mohali',
-          monthlyRent: '',
-          bhk: '1',
-          size: '',
-          description: '',
-          amenities: ''
-        });
-        setImageFiles([]);
-        // Redirect back to home after 2 seconds
-        setTimeout(() => navigate('/home'), 2000);
-      } else {
-        const data = await response.json();
-        alert("❌ Error: " + (data.message || "Failed to post property"));
-      }
+      // Remember the number so the form is pre-filled next time
+      login({ ...user, phone: formData.contactPhone }, token);
+      alert("✅ Property posted successfully! It's now pending admin review.");
+      navigate('/home');
     } catch (err) {
-      console.error("Error posting property:", err);
-      alert("❌ Connection error. Please try again.");
+      alert("❌ " + err.message);
     } finally {
       setLoading(false);
     }
@@ -169,10 +112,7 @@ function PostProperty() {
                   value={formData.type}
                   onChange={handleChange}
                 >
-                  <option value="Flat">Flat</option>
-                  <option value="PG">PG</option>
-                  <option value="Room">Room</option>
-                  <option value="House">House</option>
+                  {PROPERTY_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
               </div>
             </div>
@@ -199,6 +139,7 @@ function PostProperty() {
                 <input 
                   type="number" 
                   name="size"
+                  min="1"
                   placeholder="e.g. 800"
                   className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
                   value={formData.size}
@@ -211,6 +152,7 @@ function PostProperty() {
                 <input 
                   type="number" 
                   name="monthlyRent"
+                  min="1"
                   placeholder="e.g. 15000"
                   className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
                   value={formData.monthlyRent}
@@ -247,9 +189,7 @@ function PostProperty() {
                   value={formData.city}
                   onChange={handleChange}
                 >
-                  <option value="Mohali">Mohali</option>
-                  <option value="Chandigarh">Chandigarh</option>
-                  <option value="Panchkula">Panchkula</option>
+                  {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
                 </select>
               </div>
             </div>
@@ -260,9 +200,24 @@ function PostProperty() {
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Additional Information</h2>
             
             <div className="mb-6">
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Contact Mobile Number *</label>
+              <input
+                type="tel"
+                name="contactPhone"
+                placeholder="e.g. 98765 43210"
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+                value={formData.contactPhone}
+                onChange={handleChange}
+                required
+              />
+              <p className="mt-1 text-sm text-gray-500">Shown to logged-in tenants so they can call or WhatsApp you.</p>
+            </div>
+
+            <div className="mb-6">
               <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
               <textarea 
                 name="description"
+                maxLength={2000}
                 placeholder="Describe your property, amenities, rules, etc..."
                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none h-32 resize-none"
                 value={formData.description}
@@ -271,11 +226,11 @@ function PostProperty() {
             </div>
 
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Property Images (Max 5)</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Property Images * (1 to 5, up to 5 MB each)</label>
               <input 
                 type="file" 
                 multiple
-                accept="image/*"
+                accept="image/jpeg,image/png,image/gif,image/webp"
                 onChange={(e) => {
                   const newFiles = Array.from(e.target.files);
                   setImageFiles(prev => {

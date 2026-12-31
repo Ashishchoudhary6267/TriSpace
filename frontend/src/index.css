@@ -1,1 +1,2 @@
-@import "tailwindcss";
+/* Only scan src/ for class names */
+@import "tailwindcss" source("./");

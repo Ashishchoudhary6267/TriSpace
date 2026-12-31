@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const path = require('path');
+const crypto = require('crypto');
+const mongoose = require('mongoose');
 const fs = require('fs');
 const {
   addProperty,
@@ -13,8 +14,26 @@ const {
   getFavorites,
   getApprovedProperties,
   deleteApprovedProperty,
+  getOwnerContact,
 } = require('../controllers/propertyController');
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
+const { MAX_IMAGES } = require('../utils/validators');
+
+// Allowed image types and the extension each one is saved with
+const IMAGE_TYPES = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/gif': '.gif',
+  'image/webp': '.webp',
+};
+
+// Reject malformed ids before they reach the database
+router.param('id', (req, res, next, id) => {
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(404).json({ message: 'Property not found!' });
+  }
+  next();
+});
 
 // Setup file upload
 const storage = multer.diskStorage({
@@ -24,19 +43,18 @@ const storage = multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    cb(null, Date.now() + path.extname(file.originalname));
+    cb(null, crypto.randomUUID() + IMAGE_TYPES[file.mimetype]);
   }
 });
 
 const upload = multer({ 
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024, files: MAX_IMAGES },
   fileFilter: (req, file, cb) => {
-    const types = /jpeg|jpg|png|gif/;
-    const extname = types.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = types.test(file.mimetype);
-    if (mimetype && extname) return cb(null, true);
-    cb(new Error('Only images allowed'));
+    if (Object.hasOwn(IMAGE_TYPES, file.mimetype)) return cb(null, true);
+    const error = new Error('Only JPG, PNG, GIF or WebP images are allowed');
+    error.status = 400;
+    cb(error);
   }
 });
 
@@ -67,9 +85,12 @@ router.post('/favorite/:id', authenticateToken, toggleFavorite);
 // USER: Get user's favorite properties (Requires authentication)
 router.get('/favorites', authenticateToken, getFavorites);
 
+// USER: Get the owner's contact details (Requires authentication)
+router.get('/:id/contact', authenticateToken, getOwnerContact);
+
 // UPLOAD: Upload multiple property images
-router.post('/upload', authenticateToken, upload.any(), (req, res) => {
-  if (!req.files || req.files.length === 0) return res.status(400).json({ error: 'No files uploaded' });
+router.post('/upload', authenticateToken, upload.array('images', MAX_IMAGES), (req, res) => {
+  if (!req.files || req.files.length === 0) return res.status(400).json({ message: 'No files uploaded' });
   const imageUrls = req.files.map(file => `/uploads/properties/${file.filename}`);
   res.json({ imageUrls });
 });

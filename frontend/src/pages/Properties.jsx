@@ -3,140 +3,53 @@ import { useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import PropertyCard from '../components/PropertyCard';
 import PropertyDetailsModal from '../components/PropertyDetailsModal';
+import { getAllProperties } from '../api/properties';
+import { useFavorites } from '../hooks/useFavorites';
+import { CITIES, PROPERTY_TYPES, RENT_LIMITS } from '../utils/constants';
 
 function Properties() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [properties, setProperties] = useState([]);
-  const [filteredProperties, setFilteredProperties] = useState([]);
   const [selectedProperty, setSelectedProperty] = useState(null);
-  const [userFavorites, setUserFavorites] = useState([]);
+  const { favorites, toggleFavorite } = useFavorites();
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // Filter states - initialize with URL params if available
-  const [filters, setFilters] = useState({
+  // Filters live in the URL, so results can be shared and the back button works
+  const filters = {
     searchTerm: searchParams.get('searchTerm') || '',
     type: searchParams.get('type') || 'All',
     city: searchParams.get('city') || 'All',
     maxRent: searchParams.get('maxRent') || 'All'
-  });
-
-  const user = JSON.parse(localStorage.getItem('user'));
-
-  // Fetch all properties
-  const fetchProperties = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/properties/all`);
-      const data = await response.json();
-      setProperties(Array.isArray(data) ? data : []);
-      setFilteredProperties(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error("Error loading properties:", err);
-      setProperties([]);
-      setFilteredProperties([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fetch user favorites
-  const fetchFavorites = async () => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/properties/favorites`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const data = await response.json();
-      if (Array.isArray(data)) {
-        setUserFavorites(data.map(fav => fav._id));
-      }
-    } catch (err) {
-      console.error("Error fetching favorites:", err);
-    }
-  };
-
-  // Toggle favorite
-  const handleToggleFavorite = async (propertyId) => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      alert("Please log in to manage your favorites!");
-      return;
-    }
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/properties/favorite/${propertyId}`,
-        {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
-        }
-      );
-      const data = await response.json();
-      if (response.ok) {
-        setUserFavorites(data.favorites || []);
-      }
-    } catch (err) {
-      console.error("Error toggling favorite:", err);
-    }
-  };
-
-  // Apply filters
-  const applyFilters = () => {
-    let result = properties;
-
-    // Search by title or location
-    if (filters.searchTerm) {
-      result = result.filter(prop =>
-        (prop.title?.toLowerCase().includes(filters.searchTerm.toLowerCase())) ||
-        (prop.address?.sectorOrPhase?.toLowerCase().includes(filters.searchTerm.toLowerCase())) ||
-        (prop.address?.city?.toLowerCase().includes(filters.searchTerm.toLowerCase()))
-      );
-    }
-
-    // Filter by type
-    if (filters.type !== 'All') {
-      result = result.filter(prop => prop.type === filters.type);
-    }
-
-    // Filter by city
-    if (filters.city !== 'All') {
-      result = result.filter(prop => prop.address?.city === filters.city);
-    }
-
-    // Filter by max rent
-    if (filters.maxRent !== 'All') {
-      const maxRentValue = parseInt(filters.maxRent);
-      result = result.filter(prop => prop.monthlyRent <= maxRentValue);
-    }
-
-    setFilteredProperties(result);
   };
 
   useEffect(() => {
-    fetchProperties();
-    fetchFavorites();
+    getAllProperties()
+      .then(setProperties)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    applyFilters();
-  }, [filters, properties]);
+  const term = filters.searchTerm.trim().toLowerCase();
+  const filteredProperties = properties.filter((prop) =>
+    (!term || [prop.title, prop.type, prop.address?.sectorOrPhase, prop.address?.city]
+      .some((text) => text?.toLowerCase().includes(term))) &&
+    (filters.type === 'All' || prop.type === filters.type) &&
+    (filters.city === 'All' || prop.address?.city === filters.city) &&
+    (filters.maxRent === 'All' || prop.monthlyRent <= Number(filters.maxRent))
+  );
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
-    setFilters(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (value && value !== 'All') next.set(name, value);
+      else next.delete(name);
+      return next;
+    }, { replace: true });
   };
 
-  const handleClearFilters = () => {
-    setFilters({
-      searchTerm: '',
-      type: 'All',
-      city: 'All',
-      maxRent: 'All'
-    });
-  };
+  const handleClearFilters = () => setSearchParams({}, { replace: true });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -179,10 +92,7 @@ function Properties() {
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm sm:text-base"
               >
                 <option value="All">All Types</option>
-                <option value="Flat">Flat</option>
-                <option value="Room">Room</option>
-                <option value="PG">PG</option>
-                <option value="House">House</option>
+                {PROPERTY_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
               </select>
             </div>
 
@@ -196,9 +106,7 @@ function Properties() {
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm sm:text-base"
               >
                 <option value="All">All Cities</option>
-                <option value="Mohali">Mohali</option>
-                <option value="Chandigarh">Chandigarh</option>
-                <option value="Panchkula">Panchkula</option>
+                {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
               </select>
             </div>
 
@@ -212,10 +120,7 @@ function Properties() {
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm sm:text-base"
               >
                 <option value="All">Any Budget</option>
-                <option value="10000">Up to ₹10,000</option>
-                <option value="20000">Up to ₹20,000</option>
-                <option value="30000">Up to ₹30,000</option>
-                <option value="50000">Up to ₹50,000</option>
+                {RENT_LIMITS.map((rent) => <option key={rent} value={rent}>Up to ₹{rent.toLocaleString('en-IN')}</option>)}
               </select>
             </div>
 
@@ -247,7 +152,8 @@ function Properties() {
         )}
 
         {/* No Results */}
-        {!loading && filteredProperties.length === 0 && (
+        {error && <p className="text-center py-16 text-red-600 font-semibold">{error}</p>}
+        {!loading && !error && filteredProperties.length === 0 && (
           <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-300">
             <p className="text-4xl mb-4">🔍</p>
             <p className="text-gray-600 text-lg font-semibold">No properties found</p>
@@ -268,8 +174,8 @@ function Properties() {
               <PropertyCard
                 key={property._id}
                 property={property}
-                isFavorite={userFavorites.includes(property._id)}
-                onFavoriteClick={handleToggleFavorite}
+                isFavorite={favorites.includes(property._id)}
+                onFavoriteClick={toggleFavorite}
                 onDetailsClick={setSelectedProperty}
               />
             ))}
@@ -282,8 +188,6 @@ function Properties() {
         <PropertyDetailsModal
           property={selectedProperty}
           onClose={() => setSelectedProperty(null)}
-          isFavorite={userFavorites.includes(selectedProperty._id)}
-          onFavoriteClick={() => handleToggleFavorite(selectedProperty._id)}
         />
       )}
     </div>

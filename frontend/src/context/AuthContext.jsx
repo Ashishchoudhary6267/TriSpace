@@ -1,60 +1,45 @@
-import { createContext, useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { AuthContext } from './authContextValue';
 import {
   setCurrentUser,
   getCurrentUser,
   logoutUser as logoutUserAPI,
 } from '../api/auth';
 
-// Create Auth Context
-export const AuthContext = createContext();
+// Only treat the visitor as logged in when both parts are stored
+const readSession = () => {
+  const user = getCurrentUser();
+  const token = localStorage.getItem('token');
+  return user && token ? { user, token } : { user: null, token: null };
+};
 
 /**
  * Auth Context Provider
  */
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [{ user, token }, setSession] = useState(readSession);
 
-  // Initialize user from localStorage on mount
-  useEffect(() => {
-    const storedUser = getCurrentUser();
-    const storedToken = localStorage.getItem('token');
-
-    if (storedUser && storedToken) {
-      setUser(storedUser);
-      setToken(storedToken);
-    }
-
-    setLoading(false);
-  }, []);
-
-  // Handle login
   const login = useCallback((userData, authToken) => {
     setCurrentUser(userData, authToken);
-    setUser(userData);
-    setToken(authToken);
+    setSession({ user: userData, token: authToken });
   }, []);
 
-  // Handle logout
   const logout = useCallback(() => {
     logoutUserAPI();
-    setUser(null);
-    setToken(null);
+    setSession({ user: null, token: null });
   }, []);
 
-  // Check if user is authenticated
-  const isAuthenticated = !!token && !!user;
-
-  // Check if user is admin
-  const isAdmin = user?.role === 'admin';
+  // The API client raises this when the server rejects our token
+  useEffect(() => {
+    window.addEventListener('session-expired', logout);
+    return () => window.removeEventListener('session-expired', logout);
+  }, [logout]);
 
   const value = {
     user,
     token,
-    loading,
-    isAuthenticated,
-    isAdmin,
+    isAuthenticated: !!user,
+    isAdmin: user?.role === 'admin',
     login,
     logout,
   };

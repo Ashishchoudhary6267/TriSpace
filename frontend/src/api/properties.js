@@ -12,6 +12,47 @@ export const addProperty = async (propertyData) => {
 };
 
 /**
+ * Upload property images. Returns { imageUrls }
+ */
+export const uploadPropertyImages = async (files) => {
+  const formData = new FormData();
+  files.forEach((file) => formData.append('images', file));
+  return apiFetch('/properties/upload', {
+    method: 'POST',
+    headers: getAuthHeader(),
+    body: formData,
+  });
+};
+
+/**
+ * Get the owner's contact details (login required)
+ */
+export const getOwnerContact = async (propertyId) => {
+  return apiFetch(`/properties/${propertyId}/contact`, {
+    headers: getAuthHeader(),
+  });
+};
+
+/**
+ * Get all live properties (Admin only, includes owner details)
+ */
+export const getApprovedProperties = async () => {
+  return apiFetch('/properties/admin/approved', {
+    headers: getAuthHeader(),
+  });
+};
+
+/**
+ * Delete a live property (Admin only)
+ */
+export const deleteProperty = async (propertyId) => {
+  return apiFetch(`/properties/delete/${propertyId}`, {
+    method: 'DELETE',
+    headers: getAuthHeader(),
+  });
+};
+
+/**
  * Get all approved properties
  */
 export const getAllProperties = async () => {

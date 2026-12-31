@@ -1,23 +1,18 @@
 import { useState } from 'react';
+import { getImageUrl } from '../api/client';
 
 function PropertyCard({ property, onFavoriteClick, isFavorite, onDetailsClick }) {
   const [imageError, setImageError] = useState(false);
-
-  const getImageUrl = (url) => {
-    if (!url) return null;
-    if (url.startsWith('/uploads')) {
-      return `${import.meta.env.VITE_API_URL.replace('/api', '')}${url}`;
-    }
-    return url;
-  };
+  const image = property.image || property.images?.[0];
+  const location = [property.address?.sectorOrPhase, property.address?.city].filter(Boolean).join(', ');
 
   return (
     <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:scale-105">
       {/* Image */}
       <div className="relative h-64 bg-gray-200 overflow-hidden group">
-        {!imageError && property.image ? (
+        {!imageError && image ? (
           <img
-            src={getImageUrl(property.image)}
+            src={getImageUrl(image)}
             alt={property.title}
             className="w-full h-full object-cover"
             onError={() => setImageError(true)}
@@ -36,7 +31,8 @@ function PropertyCard({ property, onFavoriteClick, isFavorite, onDetailsClick })
         {/* Favorite Button */}
         <button
           onClick={() => onFavoriteClick(property._id)}
-          className="absolute top-4 right-4 text-2xl bg-white rounded-full w-10 h-10 flex items-center justify-center shadow-lg hover:scale-110 transition"
+          aria-label={isFavorite ? 'Remove from saved homes' : 'Save this home'}
+          className="absolute z-10 top-4 right-4 text-2xl bg-white rounded-full w-10 h-10 flex items-center justify-center shadow-lg hover:scale-110 transition"
         >
           {isFavorite ? '❤️' : '🤍'}
         </button>
@@ -60,7 +56,7 @@ function PropertyCard({ property, onFavoriteClick, isFavorite, onDetailsClick })
 
         <div className="flex items-center text-gray-600 mb-4 text-sm">
           <span className="mr-2">📍</span>
-          <span className="truncate">{property.location || 'Mohali'}</span>
+          <span className="truncate">{location || 'Location not given'}</span>
         </div>
 
         {/* Details Grid */}
@@ -71,7 +67,7 @@ function PropertyCard({ property, onFavoriteClick, isFavorite, onDetailsClick })
           </div>
           <div className="text-center">
             <p className="text-gray-500 text-xs font-semibold mb-1">SIZE</p>
-            <p className="text-lg font-bold text-gray-900">{property.size || '-'} sqft</p>
+            <p className="text-lg font-bold text-gray-900">{property.size ? `${property.size} sqft` : '-'}</p>
           </div>
           <div className="text-center">
             <p className="text-gray-500 text-xs font-semibold mb-1">TYPE</p>
@@ -84,7 +80,7 @@ function PropertyCard({ property, onFavoriteClick, isFavorite, onDetailsClick })
           <div>
             <p className="text-gray-500 text-sm">Rent per month</p>
             <p className="text-3xl font-bold text-green-600">
-              ₹{property.monthlyRent?.toLocaleString() || 'N/A'}
+              ₹{property.monthlyRent?.toLocaleString('en-IN') || 'N/A'}
             </p>
           </div>
           <button

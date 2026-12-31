@@ -5,7 +5,11 @@ const mongoose = require('mongoose');
 const PropertySchema = new mongoose.Schema({
   owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   title: { type: String, required: true },
-  type: { type: String, enum: ['Flat', 'PG', 'Room'], required: true },
+  type: { type: String, enum: ['Flat', 'PG', 'Room', 'House'], required: true },
+  bhk: { type: String, enum: ['1', '2', '3', '4', 'Studio'] },
+  size: { type: Number, min: 1 }, // sq ft
+  description: { type: String, trim: true, maxlength: 2000 },
+  amenities: [{ type: String, trim: true }],
   address: {
     sectorOrPhase: { type: String, required: true },
     city: { type: String, required: true },

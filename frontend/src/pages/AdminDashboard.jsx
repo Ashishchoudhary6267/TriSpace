@@ -1,114 +1,78 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
 import Navbar from '../components/Navbar';
+import { getImageUrl } from '../api/client';
+import {
+  getPendingProperties,
+  getApprovedProperties,
+  approveProperty,
+  rejectProperty,
+  deleteProperty,
+} from '../api/properties';
+
+// Photos open full size in a new tab
+function PropertyPhotos({ property }) {
+  const images = property.images?.length > 0 ? property.images : [property.image].filter(Boolean);
+  if (images.length === 0) return <p className="text-sm text-red-600 mb-4">No photos</p>;
+  return (
+    <div className="flex flex-wrap gap-2 mb-4">
+      {images.map((img, idx) => (
+        <a key={idx} href={getImageUrl(img)} target="_blank" rel="noopener noreferrer">
+          <img src={getImageUrl(img)} alt={`${property.title} - ${idx + 1}`} className="w-32 h-24 object-cover rounded-lg border border-gray-200" />
+        </a>
+      ))}
+    </div>
+  );
+}
 
 function AdminDashboard() {
   const [pendingList, setPendingList] = useState([]);
   const [approvedList, setApprovedList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('pending');
-  const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('user'));
-
-  // Guard: Redirect non-admin users back to /home
-  useEffect(() => {
-    if (!user || user.role !== 'admin') {
-      alert("Access Denied! Admins only.");
-      navigate('/home');
-      return;
-    }
-    fetchData();
-  }, []);
 
   // Load both pending and approved properties
-  const fetchData = async () => {
-    setLoading(true);
-    const token = localStorage.getItem('token');
+  const fetchData = useCallback(async () => {
     try {
-      const [pendingRes, approvedRes] = await Promise.all([
-        fetch(`${import.meta.env.VITE_API_URL}/properties/admin/pending`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        }),
-        fetch(`${import.meta.env.VITE_API_URL}/properties/admin/approved`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        })
+      const [pending, approved] = await Promise.all([
+        getPendingProperties(),
+        getApprovedProperties()
       ]);
-
-      if (pendingRes.ok) {
-        const pendingData = await pendingRes.json();
-        setPendingList(Array.isArray(pendingData) ? pendingData : []);
-      }
-
-      if (approvedRes.ok) {
-        const approvedData = await approvedRes.json();
-        setApprovedList(Array.isArray(approvedData) ? approvedData : []);
-      }
+      setPendingList(pending);
+      setApprovedList(approved);
+      setError('');
     } catch (err) {
-      console.error("Error loading properties:", err);
-      setPendingList([]);
-      setApprovedList([]);
+      setError(err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleApprove = async (id) => {
-    const token = localStorage.getItem('token');
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // Run an admin action, then refresh both lists
+  const runAction = async (action, id, successMessage) => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/properties/approve/${id}`, {
-        method: 'PATCH',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (response.ok) {
-        alert("✅ Property Approved and Live!");
-        fetchData();
-      } else {
-        alert("❌ Error approving property");
-      }
+      await action(id);
+      alert(successMessage);
+      fetchData();
     } catch (err) {
-      console.error("Error approving:", err);
-      alert("❌ Error approving property");
+      alert("❌ " + err.message);
     }
   };
 
-  const handleReject = async (id) => {
-    if (!window.confirm("Are you sure you want to reject this property?")) return;
-    const token = localStorage.getItem('token');
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/properties/reject/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (response.ok) {
-        alert("❌ Property Rejected and Removed!");
-        fetchData();
-      } else {
-        alert("❌ Error rejecting property");
-      }
-    } catch (err) {
-      console.error("Error rejecting:", err);
-      alert("❌ Error rejecting property");
-    }
+  const handleApprove = (id) => runAction(approveProperty, id, "✅ Property Approved and Live!");
+
+  const handleReject = (id) => {
+    if (!window.confirm("Are you sure you want to reject this property? It will be permanently removed.")) return;
+    runAction(rejectProperty, id, "Property Rejected and Removed!");
   };
 
-  const handleDeleteApproved = async (id) => {
+  const handleDeleteApproved = (id) => {
     if (!window.confirm("Are you sure you want to delete this approved property? This action cannot be undone.")) return;
-    const token = localStorage.getItem('token');
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/properties/delete/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (response.ok) {
-        alert("🗑️ Property Deleted!");
-        fetchData();
-      } else {
-        alert("❌ Error deleting property");
-      }
-    } catch (err) {
-      console.error("Error deleting:", err);
-      alert("❌ Error deleting property");
-    }
+    runAction(deleteProperty, id, "🗑️ Property Deleted!");
   };
 
   return (
@@ -137,6 +101,8 @@ function AdminDashboard() {
             <p className="text-gray-600">Total Properties</p>
           </div>
         </div>
+
+        {error && <p className="mb-8 text-red-600 font-semibold">❌ {error}</p>}
 
         {/* Tabs */}
         <div className="mb-8 flex gap-4">
@@ -189,9 +155,10 @@ function AdminDashboard() {
           {!loading && pendingList.length > 0 && (
             <div className="divide-y divide-gray-200">
               {pendingList.map((prop) => (
-                <div key={prop._id} className="p-6 hover:bg-gray-50 transition flex justify-between items-start gap-6">
+                <div key={prop._id} className="p-6 hover:bg-gray-50 transition flex flex-col sm:flex-row justify-between items-start gap-6">
                   <div className="flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{prop.title || "Unnamed Property"}</h3>
+                    <PropertyPhotos property={prop} />
                     
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div>
@@ -203,7 +170,7 @@ function AdminDashboard() {
                       <div>
                         <p className="text-sm text-gray-600">Monthly Rent</p>
                         <p className="font-semibold text-green-600 text-lg">
-                          ₹{prop.monthlyRent?.toLocaleString() || "N/A"}
+                          ₹{prop.monthlyRent?.toLocaleString('en-IN') || "N/A"}
                         </p>
                       </div>
                       <div>
@@ -212,7 +179,7 @@ function AdminDashboard() {
                       </div>
                       <div>
                         <p className="text-sm text-gray-600">Posted by</p>
-                        <p className="font-semibold text-gray-900">{prop.postedBy?.name || "Unknown"}</p>
+                        <p className="font-semibold text-gray-900">{prop.owner?.name || "Unknown"}</p>
                       </div>
                     </div>
 
@@ -270,9 +237,10 @@ function AdminDashboard() {
           {!loading && approvedList.length > 0 && (
             <div className="divide-y divide-gray-200">
               {approvedList.map((prop) => (
-                <div key={prop._id} className="p-6 hover:bg-gray-50 transition flex justify-between items-start gap-6">
+                <div key={prop._id} className="p-6 hover:bg-gray-50 transition flex flex-col sm:flex-row justify-between items-start gap-6">
                   <div className="flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{prop.title || "Unnamed Property"}</h3>
+                    <PropertyPhotos property={prop} />
                     
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div>
@@ -284,7 +252,7 @@ function AdminDashboard() {
                       <div>
                         <p className="text-sm text-gray-600">Monthly Rent</p>
                         <p className="font-semibold text-green-600 text-lg">
-                          ₹{prop.monthlyRent?.toLocaleString() || "N/A"}
+                          ₹{prop.monthlyRent?.toLocaleString('en-IN') || "N/A"}
                         </p>
                       </div>
                       <div>

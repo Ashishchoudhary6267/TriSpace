@@ -1,4 +1,4 @@
-import { apiFetch, getAuthHeader } from './client';
+import { apiFetch } from './client';
 
 /**
  * Register a new user

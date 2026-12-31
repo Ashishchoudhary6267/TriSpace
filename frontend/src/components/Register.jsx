@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { registerUser } from '../api/auth';
+import { useAuth } from '../hooks/useAuth';
 
 function Register() {
-  const [formData, setFormData] = useState({ name: '', email: '', password: '', role: 'Tenant' });
+  const [formData, setFormData] = useState({ name: '', email: '', password: '', phone: '' });
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -14,10 +16,9 @@ function Register() {
 
     try {
       const data = await registerUser(formData);
-      setMessage('✅ Registration successful! Now try logging in.');
-      setTimeout(() => {
-        navigate('/');
-      }, 2000);
+      setMessage('✅ ' + data.message);
+      login(data.user, data.token);
+      setTimeout(() => navigate('/home'), 1500);
     } catch (error) {
       setMessage('❌ ' + error.message);
     } finally {
@@ -32,10 +33,8 @@ function Register() {
       <form onSubmit={handleRegister} className="space-y-4">
         <input type="text" placeholder="Full Name" value={formData.name} onChange={(e)=>setFormData({...formData, name: e.target.value})} className="w-full p-3 rounded-xl border border-gray-300 outline-none focus:ring-2 focus:ring-blue-500" required disabled={loading} />
         <input type="email" placeholder="Email Address" value={formData.email} onChange={(e)=>setFormData({...formData, email: e.target.value})} className="w-full p-3 rounded-xl border border-gray-300 outline-none focus:ring-2 focus:ring-blue-500" required disabled={loading} />
-        <input type="password" placeholder="Password" value={formData.password} onChange={(e)=>setFormData({...formData, password: e.target.value})} className="w-full p-3 rounded-xl border border-gray-300 outline-none focus:ring-2 focus:ring-blue-500" required disabled={loading} />
-        <select value={formData.role} onChange={(e)=>setFormData({...formData, role: e.target.value})} className="w-full p-3 rounded-xl border border-gray-300 outline-none bg-white" disabled={loading}>
-          <option value="Tenant">I'm a Tenant</option>
-        </select>
+        <input type="password" minLength={6} placeholder="Password (at least 6 characters)" value={formData.password} onChange={(e)=>setFormData({...formData, password: e.target.value})} className="w-full p-3 rounded-xl border border-gray-300 outline-none focus:ring-2 focus:ring-blue-500" required disabled={loading} />
+        <input type="tel" placeholder="Mobile number (optional)" value={formData.phone} onChange={(e)=>setFormData({...formData, phone: e.target.value})} className="w-full p-3 rounded-xl border border-gray-300 outline-none focus:ring-2 focus:ring-blue-500" disabled={loading} />
         <button type="submit" disabled={loading} className="w-full py-4 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-bold rounded-xl shadow-lg shadow-green-200 transition transform active:scale-95">{loading ? 'Creating Account...' : 'Create Account'}</button>
       </form>
       {message && <p className={`mt-4 font-bold text-center ${message.includes('✅') ? 'text-green-600' : 'text-red-600'}`}>{message}</p>}

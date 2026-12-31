@@ -4,10 +4,14 @@ import Home from './pages/Home';
 import Properties from './pages/Properties';
 import AdminDashboard from './pages/AdminDashboard';
 import PostProperty from './pages/PostProperty';
+import Favorites from './pages/Favorites';
+import NotFound from './pages/NotFound';
+import RequireAuth from './components/RequireAuth';
 
 function App() {
   return (
-    <Router>
+    // Immediate updates: the search box is tied to the URL and would drop letters otherwise
+    <Router useTransitions={false}>
       <Routes>
         {/* If the URL is just '/', show the Auth page */}
         <Route path="/" element={<Auth />} />
@@ -19,10 +23,16 @@ function App() {
         <Route path="/properties" element={<Properties />} />
         
         {/* If the URL is '/post-property', show the Post Property form */}
-        <Route path="/post-property" element={<PostProperty />} />
+        <Route path="/post-property" element={<RequireAuth><PostProperty /></RequireAuth>} />
         
         {/* If the URL is '/admin-dash', show the Admin Dashboard */}
-        <Route path="/admin-dash" element={<AdminDashboard />} />
+        <Route path="/admin-dash" element={<RequireAuth adminOnly><AdminDashboard /></RequireAuth>} />
+
+        {/* If the URL is '/favorites', show the user's saved homes */}
+        <Route path="/favorites" element={<RequireAuth><Favorites /></RequireAuth>} />
+
+        {/* Any other URL */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );

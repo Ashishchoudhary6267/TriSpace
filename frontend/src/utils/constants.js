@@ -27,6 +27,9 @@ export const PROPERTY_TYPES = ['Flat', 'Room', 'PG', 'House'];
 // Cities
 export const CITIES = ['Mohali', 'Chandigarh', 'Panchkula'];
 
+// Maximum monthly rent options (₹)
+export const RENT_LIMITS = [10000, 20000, 30000, 50000];
+
 // User Roles
 export const USER_ROLES = {
   TENANT: 'Tenant',

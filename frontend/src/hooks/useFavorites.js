@@ -1,0 +1,35 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from './useAuth';
+import { getFavoriteProperties, togglePropertyFavorite } from '../api/properties';
+
+/**
+ * The logged-in user's favourite property ids, and a function to toggle one
+ */
+export const useFavorites = () => {
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [favorites, setFavorites] = useState([]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    getFavoriteProperties()
+      .then((data) => setFavorites(data.map((p) => p._id)))
+      .catch((err) => console.error('Error fetching favorites:', err));
+  }, [isAuthenticated]);
+
+  const toggleFavorite = async (propertyId) => {
+    if (!isAuthenticated) {
+      navigate('/');
+      return;
+    }
+    try {
+      const data = await togglePropertyFavorite(propertyId);
+      setFavorites(data.favorites);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  return { favorites: isAuthenticated ? favorites : [], toggleFavorite };
+};

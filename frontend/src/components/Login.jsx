@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginUser, setCurrentUser } from '../api/auth';
+import { loginUser } from '../api/auth';
 import { useAuth } from '../hooks/useAuth';
 
 function Login() {
@@ -18,8 +18,6 @@ function Login() {
     try {
       const data = await loginUser(email, password);
       
-      // Save to localStorage and context
-      setCurrentUser(data.user, data.token);
       login(data.user, data.token);
       
       setMessage('✅ ' + data.message);
@@ -43,7 +41,7 @@ function Login() {
           <label className="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
           <input
             type="email"
-            placeholder="ashish@test.com"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"

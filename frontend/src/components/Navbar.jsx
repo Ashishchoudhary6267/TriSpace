@@ -1,20 +1,23 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 function Navbar() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   
-  const user = JSON.parse(localStorage.getItem('user'));
+  const { user, logout } = useAuth();
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    logout();
     navigate('/');
   };
 
-  const isActive = (path) => location.pathname === path;
+  // Mobile menu: go to a page and close the menu
+  const goTo = (path) => {
+    setIsOpen(false);
+    navigate(path);
+  };
 
   return (
     <nav className="bg-white shadow-md sticky top-0 z-50">
@@ -33,14 +36,14 @@ function Navbar() {
           <div className="hidden md:flex items-center space-x-8">
             <button onClick={() => navigate('/home')} className="text-gray-700 hover:text-blue-600 font-medium transition">Home</button>
             <button onClick={() => navigate('/properties')} className="text-gray-700 hover:text-blue-600 font-medium transition">Properties</button>
-            <a href="#" className="text-gray-700 hover:text-blue-600 font-medium transition">Rooms</a>
+            <button onClick={() => navigate('/properties?type=Room')} className="text-gray-700 hover:text-blue-600 font-medium transition">Rooms</button>
             <a href="#" className="text-gray-700 hover:text-blue-600 font-medium transition">About Us</a>
             <a href="#" className="text-gray-700 hover:text-blue-600 font-medium transition">Contact</a>
           </div>
 
           {/* Right Side Actions */}
           <div className="hidden md:flex items-center space-x-4">
-            <button className="text-2xl text-gray-600 hover:text-red-500 transition">❤️</button>
+            <button onClick={() => navigate('/favorites')} aria-label="Saved homes" className="text-2xl text-gray-600 hover:text-red-500 transition">❤️</button>
             
             {user ? (
               <div className="flex items-center space-x-4">
@@ -88,6 +91,7 @@ function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
+            aria-label="Menu"
             className="md:hidden text-gray-700 text-2xl"
           >
             ☰
@@ -98,14 +102,16 @@ function Navbar() {
       {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-gray-50 p-4 space-y-4">
-          <button onClick={() => navigate('/home')} className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium">Home</button>
-          <button onClick={() => navigate('/properties')} className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium">Properties</button>
-          <a href="#" className="block text-gray-700 hover:text-blue-600 font-medium">Rooms</a>
+          <button onClick={() => goTo('/home')} className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium">Home</button>
+          <button onClick={() => goTo('/properties')} className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium">Properties</button>
+          <button onClick={() => goTo('/properties?type=Room')} className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium">Rooms</button>
           <a href="#" className="block text-gray-700 hover:text-blue-600 font-medium">About Us</a>
           <a href="#" className="block text-gray-700 hover:text-blue-600 font-medium">Contact</a>
           <hr className="my-4" />
           {user ? (
             <div className="space-y-2">
+              <button onClick={() => goTo('/post-property')} className="block w-full text-left text-blue-600 font-semibold">Post Property</button>
+              <button onClick={() => goTo('/favorites')} className="block w-full text-left text-gray-700 font-medium">Saved Homes</button>
               <button className="block w-full text-left text-gray-700 font-medium">Profile</button>
               {user.role === 'admin' && (
                 <button 

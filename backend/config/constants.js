@@ -6,7 +6,7 @@ const MESSAGES = {
     USER_EXISTS: 'User already exists!',
     LOGIN_SUCCESS: 'Login successful!',
     USER_NOT_FOUND: 'User not found!',
-    INVALID_PASSWORD: 'Invalid password!',
+    INVALID_CREDENTIALS: 'Incorrect email or password',
     UNAUTHORIZED: 'Unauthorized access!',
     FORBIDDEN: 'Admin access required!',
   },

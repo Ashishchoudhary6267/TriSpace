@@ -1,10 +1,42 @@
 import { useState } from 'react';
+import { ImagePlus, X } from 'lucide-react';
 import { getImageUrl } from '../api/client';
 import { uploadPropertyImages } from '../api/properties';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 import { CITIES, PROPERTY_TYPES, TENANT_OPTIONS } from '../utils/constants';
+import { FIELD, HINT, LABEL, PRIMARY } from '../utils/styles';
 
 const MAX_IMAGES = 5;
+const BHK_OPTIONS = [['1', '1 BHK'], ['2', '2 BHK'], ['3', '3 BHK'], ['4', '4+ BHK'], ['Studio', 'Studio']];
+
+function Section({ title, hint, children }) {
+  return (
+    <section className="grid md:grid-cols-3 gap-x-10 gap-y-5 py-8 border-t border-stone-300">
+      <div>
+        <h2 className="text-2xl font-bold">{title}</h2>
+        {hint && <p className={HINT}>{hint}</p>}
+      </div>
+      <div className="md:col-span-2 grid sm:grid-cols-2 gap-5">{children}</div>
+    </section>
+  );
+}
+
+function Photo({ src, number, onRemove }) {
+  return (
+    <div className="relative">
+      <img src={src} alt={`Photo ${number}`} className="w-full aspect-[4/3] object-cover rounded-lg bg-stone-300" />
+      <button
+        type="button"
+        aria-label={`Remove photo ${number}`}
+        onClick={onRemove}
+        className="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-white flex items-center justify-center hover:bg-stone-200 transition-colors"
+      >
+        <X aria-hidden="true" className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
 
 /**
  * Form for posting a new property, or editing one when 'property' is given.
@@ -12,21 +44,19 @@ const MAX_IMAGES = 5;
  */
 function PropertyForm({ property, onSubmit, submitLabel, note }) {
   const { user, token, login } = useAuth();
+  const toast = useToast();
   const [loading, setLoading] = useState(false);
-  // Photos already on the listing, and new files to upload
+  // Photos already on the listing, and new ones to upload: { file, preview }
   const [savedImages, setSavedImages] = useState(
     property?.images?.length ? property.images : [property?.image].filter(Boolean)
   );
-  const [imageFiles, setImageFiles] = useState([]);
+  const [newImages, setNewImages] = useState([]);
+  const imageCount = savedImages.length + newImages.length;
 
   // Leave these questions blank until the owner has really answered them
   const terms = property?.termsConfirmed ? property : null;
 
   const [formData, setFormData] = useState({
-    electricity: terms ? (terms.electricity.isIncluded ? 'included' : 'separate') : '',
-    perUnitRate: terms?.electricity.perUnitRate || '',
-    curfew: terms ? (terms.rules.hasCurfew ? 'yes' : 'no') : '',
-    tenants: terms?.rules.genderAllowed || '',
     title: property?.title || '',
     type: property?.type || 'Flat',
     sectorOrPhase: property?.address?.sectorOrPhase || '',
@@ -34,6 +64,10 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
     monthlyRent: property?.monthlyRent || '',
     bhk: property ? property.bhk || '' : '1',
     size: property?.size || '',
+    electricity: terms ? (terms.electricity.isIncluded ? 'included' : 'separate') : '',
+    perUnitRate: terms?.electricity.perUnitRate || '',
+    curfew: terms ? (terms.rules.hasCurfew ? 'yes' : 'no') : '',
+    tenants: terms?.rules.genderAllowed || '',
     description: property?.description || '',
     amenities: property?.amenities?.join(', ') || '',
     contactPhone: user.phone || ''
@@ -41,14 +75,28 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const addImages = (e) => {
+    const files = Array.from(e.target.files);
+    e.target.value = ''; // Lets the same file be picked again after removing it
+    const room = MAX_IMAGES - imageCount;
+    if (files.length > room) toast.error('You can add a maximum of 5 photos. The extra ones were left out.');
+    const added = files.slice(0, room).map((file) => ({ file, preview: URL.createObjectURL(file) }));
+    setNewImages((prev) => [...prev, ...added]);
+  };
+
+  const removeNewImage = (image) => {
+    URL.revokeObjectURL(image.preview);
+    setNewImages((prev) => prev.filter((i) => i !== image));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (savedImages.length + imageFiles.length === 0) {
-      alert("Please select at least 1 image (up to 5).");
+    if (imageCount === 0) {
+      toast.error('Add at least 1 photo.');
       return;
     }
 
@@ -56,12 +104,13 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
 
     try {
       let images = savedImages;
-      if (imageFiles.length > 0) {
-        const { imageUrls } = await uploadPropertyImages(imageFiles);
+      if (newImages.length > 0) {
+        const { imageUrls } = await uploadPropertyImages(newImages.map(({ file }) => file));
         images = [...savedImages, ...imageUrls];
         // Already uploaded, so trying again after an error won't upload twice
         setSavedImages(images);
-        setImageFiles([]);
+        newImages.forEach(({ preview }) => URL.revokeObjectURL(preview));
+        setNewImages([]);
       }
 
       await onSubmit({
@@ -76,7 +125,7 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
         bhk: formData.bhk,
         size: formData.size ? Number(formData.size) : undefined,
         description: formData.description,
-        amenities: formData.amenities.split(',').map(a => a.trim()).filter(Boolean),
+        amenities: formData.amenities.split(',').map((a) => a.trim()).filter(Boolean),
         electricity: {
           isIncluded: formData.electricity === 'included',
           perUnitRate: formData.perUnitRate ? Number(formData.perUnitRate) : undefined
@@ -91,284 +140,129 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
       // Remember the number so the form is pre-filled next time
       login({ ...user, phone: formData.contactPhone }, token);
     } catch (err) {
-      alert("❌ " + err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
   };
 
+  // Everything a field needs apart from its type
+  const field = (name) => ({ id: name, name, value: formData[name], onChange: handleChange, className: FIELD });
+
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg border border-stone-200 p-8">
-      
-      {/* Title Section */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-stone-900 mb-6">Property Details</h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-2">Property Title *</label>
-            <input 
-              type="text" 
-              name="title"
-              placeholder="e.g. Luxury 2BHK Flat near IT Park"
-              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
-              value={formData.title}
-              onChange={handleChange}
-              required 
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-2">Property Type *</label>
-            <select 
-              name="type"
-              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white"
-              value={formData.type}
-              onChange={handleChange}
-            >
-              {PROPERTY_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
-            </select>
-          </div>
+    <form onSubmit={handleSubmit}>
+      <Section title="The home">
+        <div className="sm:col-span-2">
+          <label htmlFor="title" className={LABEL}>Title</label>
+          <input {...field('title')} type="text" placeholder="e.g. 2 BHK flat near IT Park" required />
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-2">BHK *</label>
-            <select 
-              name="bhk"
-              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white"
-              value={formData.bhk}
-              onChange={handleChange}
-            >
-              {!formData.bhk && <option value="">Not specified</option>}
-              <option value="1">1 BHK</option>
-              <option value="2">2 BHK</option>
-              <option value="3">3 BHK</option>
-              <option value="4">4+ BHK</option>
-              <option value="Studio">Studio</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-2">Size (sq ft)</label>
-            <input 
-              type="number" 
-              name="size"
-              min="1"
-              placeholder="e.g. 800"
-              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
-              value={formData.size}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-2">Monthly Rent (₹) *</label>
-            <input 
-              type="number" 
-              name="monthlyRent"
-              min="1"
-              placeholder="e.g. 15000"
-              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
-              value={formData.monthlyRent}
-              onChange={handleChange}
-              required 
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Location Section */}
-      <div className="mb-8 pb-8 border-b border-stone-200">
-        <h2 className="text-2xl font-bold text-stone-900 mb-6">Location</h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-2">Sector / Phase / Area *</label>
-            <input 
-              type="text" 
-              name="sectorOrPhase"
-              placeholder="e.g. Sector 62"
-              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
-              value={formData.sectorOrPhase}
-              onChange={handleChange}
-              required 
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-2">City *</label>
-            <select 
-              name="city"
-              className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white"
-              value={formData.city}
-              onChange={handleChange}
-            >
-              {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Rental Terms Section */}
-      <div className="mb-8 pb-8 border-b border-stone-200">
-        <h2 className="text-2xl font-bold text-stone-900 mb-6">Rental Terms</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label htmlFor="electricity" className="block text-sm font-semibold text-stone-700 mb-2">Electricity *</label>
-            <select id="electricity" name="electricity" className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white" value={formData.electricity} onChange={handleChange} required>
-              <option value="" disabled>Select</option>
-              <option value="included">Included in rent</option>
-              <option value="separate">Charged separately</option>
-            </select>
-          </div>
-
-          {formData.electricity === 'separate' && (
-            <div>
-              <label htmlFor="perUnitRate" className="block text-sm font-semibold text-stone-700 mb-2">Rate per unit (₹)</label>
-              <input id="perUnitRate" type="number" name="perUnitRate" min="0.01" step="any" placeholder="e.g. 8" className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white" value={formData.perUnitRate} onChange={handleChange} />
-            </div>
-          )}
-
-          <div>
-            <label htmlFor="tenants" className="block text-sm font-semibold text-stone-700 mb-2">Who can rent? *</label>
-            <select id="tenants" name="tenants" className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white" value={formData.tenants} onChange={handleChange} required>
-              <option value="" disabled>Select</option>
-              {Object.entries(TENANT_OPTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="curfew" className="block text-sm font-semibold text-stone-700 mb-2">Is there a curfew? *</label>
-            <select id="curfew" name="curfew" className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white" value={formData.curfew} onChange={handleChange} required>
-              <option value="" disabled>Select</option>
-              <option value="no">No</option>
-              <option value="yes">Yes</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Description Section */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-stone-900 mb-6">Additional Information</h2>
-        
-        <div className="mb-6">
-          <label className="block text-sm font-semibold text-stone-700 mb-2">Contact Mobile Number *</label>
-          <input
-            type="tel"
-            name="contactPhone"
-            placeholder="e.g. 98765 43210"
-            className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
-            value={formData.contactPhone}
-            onChange={handleChange}
-            required
-          />
-          <p className="mt-1 text-sm text-stone-500">Shown to logged-in tenants so they can call or WhatsApp you.</p>
-        </div>
-
-        <div className="mb-6">
-          <label className="block text-sm font-semibold text-stone-700 mb-2">Description</label>
-          <textarea 
-            name="description"
-            maxLength={2000}
-            placeholder="Describe your property, amenities, rules, etc..."
-            className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none h-32 resize-none"
-            value={formData.description}
-            onChange={handleChange}
-          ></textarea>
-        </div>
-
-        <div className="mb-6">
-          <label className="block text-sm font-semibold text-stone-700 mb-2">Property Images * (1 to 5, up to 5 MB each)</label>
-          {savedImages.length > 0 && (
-            <div className="flex flex-wrap gap-3 mb-3">
-              {savedImages.map((img, index) => (
-                <div key={img} className="relative">
-                  <img src={getImageUrl(img)} alt={`Photo ${index + 1}`} className="w-28 h-20 object-cover rounded-lg border border-stone-200" />
-                  <button
-                    type="button"
-                    aria-label={`Remove photo ${index + 1}`}
-                    onClick={() => setSavedImages(prev => prev.filter((i) => i !== img))}
-                    className="absolute -top-2 -right-2 w-6 h-6 bg-white border border-stone-300 rounded-full text-red-600 font-bold leading-none"
-                  >
-                    &times;
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-          <input 
-            type="file" 
-            multiple
-            accept="image/jpeg,image/png,image/gif,image/webp"
-            onChange={(e) => {
-              const newFiles = Array.from(e.target.files);
-              setImageFiles(prev => {
-                const room = MAX_IMAGES - savedImages.length;
-                const combined = [...prev, ...newFiles];
-                if (combined.length > room) {
-                  alert('You can only upload a maximum of 5 images. Extra images were ignored.');
-                  return combined.slice(0, room);
-                }
-                return combined;
-              });
-              e.target.value = ''; // Reset input to allow selecting the same file again if removed
-            }}
-            className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"
-          />
-          {imageFiles.length > 0 && (
-            <div className="mt-3 space-y-2">
-              <p className="text-sm text-stone-500 font-medium">Selected {imageFiles.length} file(s) (Max 5):</p>
-              <div className="flex flex-col gap-2">
-                {imageFiles.map((file, index) => (
-                  <div key={index} className="flex items-center justify-between bg-stone-50 p-2 rounded border border-stone-200">
-                    <span className="text-sm text-stone-700 truncate mr-2">{file.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setImageFiles(prev => prev.filter((_, i) => i !== index));
-                      }}
-                      className="text-red-500 hover:text-red-700 font-bold text-lg leading-none px-2"
-                    >
-                      &times;
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-2">Amenities (comma-separated)</label>
-          <input 
-            type="text" 
-            name="amenities"
-            placeholder="e.g. WiFi, AC, Parking, Gym, Security"
-            className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
-            value={formData.amenities}
-            onChange={handleChange}
-          />
+          <label htmlFor="type" className={LABEL}>Type</label>
+          <select {...field('type')}>
+            {PROPERTY_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+          </select>
         </div>
-      </div>
+        <div>
+          <label htmlFor="bhk" className={LABEL}>Layout</label>
+          <select {...field('bhk')}>
+            {!formData.bhk && <option value="">Not specified</option>}
+            {BHK_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="monthlyRent" className={LABEL}>Monthly rent (₹)</label>
+          <input {...field('monthlyRent')} type="number" min="1" placeholder="e.g. 15000" required />
+        </div>
+        <div>
+          <label htmlFor="size" className={LABEL}>Size in sq ft (optional)</label>
+          <input {...field('size')} type="number" min="1" placeholder="e.g. 800" />
+        </div>
+      </Section>
 
-      {/* Info Box */}
-      <div className="mb-8 p-4 bg-brand-50 border border-brand-200 rounded-xl">
-        <p className="text-sm text-brand-800">
-          <strong>ℹ️ Note:</strong> {note}
-        </p>
-      </div>
+      <Section title="Location" hint="Your sector or phase puts the home on the map.">
+        <div>
+          <label htmlFor="city" className={LABEL}>City</label>
+          <select {...field('city')}>
+            {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="sectorOrPhase" className={LABEL}>Sector, phase or area</label>
+          <input {...field('sectorOrPhase')} type="text" placeholder="e.g. Sector 22 or Phase 7" required />
+        </div>
+      </Section>
 
-      {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full px-6 py-4 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 transition disabled:bg-stone-400 disabled:cursor-not-allowed text-lg"
-      >
-        {loading ? "Saving..." : submitLabel}
-      </button>
+      <Section title="Rental terms">
+        <div>
+          <label htmlFor="electricity" className={LABEL}>Electricity</label>
+          <select {...field('electricity')} required>
+            <option value="" disabled>Select</option>
+            <option value="included">Included in rent</option>
+            <option value="separate">Charged separately</option>
+          </select>
+        </div>
+        {formData.electricity === 'separate' && (
+          <div>
+            <label htmlFor="perUnitRate" className={LABEL}>Rate per unit in ₹ (optional)</label>
+            <input {...field('perUnitRate')} type="number" min="0.01" step="any" placeholder="e.g. 8" />
+          </div>
+        )}
+        <div>
+          <label htmlFor="tenants" className={LABEL}>Who can rent?</label>
+          <select {...field('tenants')} required>
+            <option value="" disabled>Select</option>
+            {Object.entries(TENANT_OPTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="curfew" className={LABEL}>Is there a curfew?</label>
+          <select {...field('curfew')} required>
+            <option value="" disabled>Select</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+      </Section>
+
+      <Section title="Photos" hint="1 to 5 photos, up to 5 MB each. The first one is the cover.">
+        <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {savedImages.map((image, index) => (
+            <Photo key={image} src={getImageUrl(image)} number={index + 1} onRemove={() => setSavedImages((prev) => prev.filter((i) => i !== image))} />
+          ))}
+          {newImages.map((image, index) => (
+            <Photo key={image.preview} src={image.preview} number={savedImages.length + index + 1} onRemove={() => removeNewImage(image)} />
+          ))}
+          {imageCount < MAX_IMAGES && (
+            <label className="aspect-[4/3] rounded-lg border-2 border-dashed border-stone-400 flex flex-col items-center justify-center gap-1 font-semibold cursor-pointer hover:bg-stone-200/70 transition-colors focus-within:outline-3 focus-within:outline-brick-500">
+              <ImagePlus aria-hidden="true" className="w-6 h-6" />
+              Add photos
+              <input type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp" onChange={addImages} className="sr-only" />
+            </label>
+          )}
+        </div>
+      </Section>
+
+      <Section title="Details">
+        <div className="sm:col-span-2">
+          <label htmlFor="description" className={LABEL}>Description (optional)</label>
+          <textarea {...field('description')} maxLength={2000} rows={5} placeholder="What should tenants know about the home and the area?" className={`${FIELD} h-auto py-3`} />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="amenities" className={LABEL}>Amenities (optional)</label>
+          <input {...field('amenities')} type="text" placeholder="e.g. WiFi, AC, Parking" />
+          <p className={HINT}>Separate them with commas.</p>
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="contactPhone" className={LABEL}>Your mobile number</label>
+          <input {...field('contactPhone')} type="tel" autoComplete="tel" placeholder="e.g. 98765 43210" required />
+          <p className={HINT}>Shown to logged-in tenants so they can call or WhatsApp you.</p>
+        </div>
+      </Section>
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 pt-8 border-t border-stone-300">
+        <p className="text-stone-700 sm:max-w-md">{note}</p>
+        <button type="submit" disabled={loading} className={`${PRIMARY} flex-shrink-0`}>{loading ? 'Saving...' : submitLabel}</button>
+      </div>
     </form>
   );
 }

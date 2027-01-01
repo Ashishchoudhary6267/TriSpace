@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DANGER, FIELD, LABEL, OUTLINE } from '../utils/styles';
 
 const COMMON_REASONS = [
   'Photos are unclear or missing rooms',
@@ -22,18 +23,11 @@ function RejectForm({ onReject, onCancel }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full sm:w-96 space-y-3">
-      <label htmlFor="reason" className="block font-semibold text-stone-900">
-        What should the owner fix?
-      </label>
-      <div className="flex flex-wrap gap-2">
+    <form onSubmit={handleSubmit} className="mt-5 max-w-xl">
+      <label htmlFor="reason" className={LABEL}>What should the owner fix?</label>
+      <div className="flex flex-wrap gap-2 mb-3">
         {COMMON_REASONS.map((text) => (
-          <button
-            key={text}
-            type="button"
-            onClick={() => setReason(text)}
-            className="px-3 py-1 text-sm text-left rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-100 transition"
-          >
+          <button key={text} type="button" onClick={() => setReason(text)} className="px-3 py-1.5 text-sm text-left rounded-lg border border-stone-400 hover:bg-stone-200/70 transition-colors">
             {text}
           </button>
         ))}
@@ -47,19 +41,11 @@ function RejectForm({ onReject, onCancel }) {
         required
         autoFocus
         placeholder="The owner will see this message"
-        className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
+        className={`${FIELD} h-auto py-3`}
       />
-      <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={saving || !reason.trim()}
-          className="px-4 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition disabled:bg-stone-400"
-        >
-          {saving ? 'Rejecting...' : 'Reject listing'}
-        </button>
-        <button type="button" onClick={onCancel} className="px-4 py-2 font-semibold text-stone-700 hover:underline">
-          Cancel
-        </button>
+      <div className="flex gap-3 mt-3">
+        <button type="submit" disabled={saving || !reason.trim()} className={DANGER}>{saving ? 'Rejecting...' : 'Reject listing'}</button>
+        <button type="button" onClick={onCancel} className={OUTLINE}>Cancel</button>
       </div>
     </form>
   );

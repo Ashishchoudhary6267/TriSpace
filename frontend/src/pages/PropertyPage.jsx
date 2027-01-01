@@ -1,11 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import { Heart, Link2, Mail, MessageCircle, Phone, Share2 } from 'lucide-react';
+import PageLayout from '../components/PageLayout';
+import EmptyState from '../components/EmptyState';
+import SectorLocator from '../components/SectorLocator';
 import { getImageUrl } from '../api/client';
 import { getProperty, getOwnerContact } from '../api/properties';
 import { useAuth } from '../hooks/useAuth';
 import { useFavorites } from '../hooks/useFavorites';
 import { formatCurrency, getBhkLabel, getRentalTerms } from '../utils/helpers';
+import { CHANDIGARH_GRID, CHANDIGARH_LANDMARKS, getAreaName } from '../utils/areas';
+import { LINK, OUTLINE, PRIMARY } from '../utils/styles';
 
 function Gallery({ property }) {
   const images = property.images?.length > 0 ? property.images : [property.image].filter(Boolean);
@@ -16,7 +21,7 @@ function Gallery({ property }) {
       <img
         src={getImageUrl(images[selected]) || '/my-property.png'}
         alt={images.length > 0 ? `${property.title}, photo ${selected + 1} of ${images.length}` : ''}
-        className="w-full h-72 sm:h-[28rem] object-cover rounded-2xl bg-stone-200"
+        className="w-full aspect-[4/3] sm:aspect-[16/10] object-cover rounded-lg bg-stone-300"
       />
       {images.length > 1 && (
         <div className="flex gap-3 mt-3 overflow-x-auto p-1">
@@ -26,7 +31,7 @@ function Gallery({ property }) {
               onClick={() => setSelected(index)}
               aria-label={`Show photo ${index + 1}`}
               aria-current={index === selected}
-              className={`flex-shrink-0 rounded-lg overflow-hidden ring-2 ${index === selected ? 'ring-brand-600' : 'ring-transparent hover:ring-stone-300'}`}
+              className={`flex-shrink-0 rounded-lg overflow-hidden ring-2 ${index === selected ? 'ring-brick-600' : 'ring-transparent hover:ring-stone-300'}`}
             >
               <img src={getImageUrl(img)} alt="" className="w-24 h-16 object-cover" />
             </button>
@@ -53,17 +58,18 @@ function ShareButtons({ property }) {
     }
   };
 
-  const style = 'flex-1 px-4 py-2 text-center font-semibold rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 transition';
   return (
-    <div className="flex gap-2">
-      <button onClick={copyLink} className={style}>{copied ? 'Link copied' : 'Copy link'}</button>
+    <div className="flex flex-wrap gap-x-6 gap-y-3">
+      <button onClick={copyLink} className={`${LINK} inline-flex items-center gap-2`}>
+        <Link2 aria-hidden="true" className="w-4 h-4" /> {copied ? 'Link copied' : 'Copy link'}
+      </button>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}
         target="_blank"
         rel="noopener noreferrer"
-        className={style}
+        className={`${LINK} inline-flex items-center gap-2`}
       >
-        Share on WhatsApp
+        <Share2 aria-hidden="true" className="w-4 h-4" /> Share on WhatsApp
       </a>
     </div>
   );
@@ -90,13 +96,13 @@ function ContactOwner({ property }) {
       <Link
         to="/login"
         state={{ from: location.pathname }}
-        className="block w-full px-4 py-3 bg-brand-600 text-white text-center font-bold rounded-lg hover:bg-brand-700 transition"
+        className={`${PRIMARY} w-full`}
       >
         Log in to contact the owner
       </Link>
     );
   }
-  if (error) return <p className="text-red-600">{error}</p>;
+  if (error) return <p role="alert" className="font-semibold text-brick-700">{error}</p>;
   if (!contact) return <p className="text-stone-500">Loading contact details...</p>;
 
   const message = `Hi ${contact.name}, I'm interested in "${property.title}" on TriSpace: ${window.location.origin}/property/${property._id}`;
@@ -108,19 +114,36 @@ function ContactOwner({ property }) {
             href={`https://wa.me/${contact.phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="block w-full px-4 py-3 bg-emerald-700 text-white text-center font-bold rounded-lg hover:bg-emerald-800 transition"
+            className={`${PRIMARY} w-full`}
           >
-            WhatsApp owner
+            <MessageCircle aria-hidden="true" className="w-5 h-5" /> WhatsApp owner
           </a>
-          <a href={`tel:${contact.phone}`} className="block w-full px-4 py-3 border border-brand-600 text-brand-600 text-center font-bold rounded-lg hover:bg-brand-50 transition">
-            Call {contact.phone}
+          <a href={`tel:${contact.phone}`} className={`${OUTLINE} w-full`}>
+            <Phone aria-hidden="true" className="w-5 h-5" /> Call {contact.phone}
           </a>
         </>
       )}
-      <a href={`mailto:${contact.email}`} className="block text-center text-brand-600 font-semibold hover:underline break-words">
-        {contact.email}
+      <a href={`mailto:${contact.email}`} className={`${LINK} flex items-center gap-2 min-w-0`}>
+        <Mail aria-hidden="true" className="w-4 h-4 flex-shrink-0" /> <span className="truncate">{contact.email}</span>
       </a>
     </div>
+  );
+}
+
+/**
+ * Marks the home's sector on the city plan. Only Chandigarh has a drawn plan.
+ */
+function Whereabouts({ address }) {
+  const sector = Number(getAreaName(address).replace('Sector ', ''));
+  if (address?.city !== 'Chandigarh' || !CHANDIGARH_GRID.flat().includes(sector)) return null;
+  return (
+    <section>
+      <h2 className="text-2xl font-bold mb-4">Where it is</h2>
+      <SectorLocator sector={sector} className="max-w-md" />
+      <p className="mt-3 text-sm text-stone-600">
+        Sector {sector}{CHANDIGARH_LANDMARKS[sector] && `, home to ${CHANDIGARH_LANDMARKS[sector]}`}. Plan not to scale.
+      </p>
+    </section>
   );
 }
 
@@ -136,58 +159,59 @@ function PropertyDetails({ property }) {
   ].filter(([, value]) => value);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <div className="lg:col-span-2 space-y-8 min-w-0">
+    <div className="grid lg:grid-cols-3 gap-x-12 gap-y-10 items-start">
+      <div className="lg:col-span-2 min-w-0">
         <Gallery property={property} />
+      </div>
 
-        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6 bg-white p-6 rounded-2xl border border-stone-200">
+      <aside className="lg:row-span-2 lg:sticky lg:top-24 space-y-6 min-w-0">
+        <div>
+          <h1 className="text-4xl font-bold break-words">{property.title}</h1>
+          <p className="mt-2 text-lg text-stone-700">{property.address?.sectorOrPhase}, {property.address?.city}</p>
+        </div>
+        <p className="border-t-4 border-stone-900 pt-4">
+          <span className="font-display text-4xl font-bold tracking-tight">{formatCurrency(property.monthlyRent)}</span>
+          <span className="text-stone-600"> per month</span>
+          {property.owner?.name && <span className="block mt-1 text-stone-700">Listed by {property.owner.name}</span>}
+        </p>
+        <ContactOwner property={property} />
+        <div className="border-t border-stone-300 pt-5 space-y-4">
+          <button onClick={() => toggleFavorite(property._id)} className={`${LINK} inline-flex items-center gap-2`}>
+            <Heart aria-hidden="true" className={`w-4 h-4 ${isFavorite ? 'fill-brick-500 text-brick-500' : ''}`} />
+            {isFavorite ? 'Saved' : 'Save this home'}
+          </button>
+          <ShareButtons property={property} />
+        </div>
+      </aside>
+
+      <div className="lg:col-span-2 space-y-10 min-w-0">
+        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-5 border-y border-stone-300 py-6">
           {facts.map(([label, value]) => (
             <div key={label}>
-              <dt className="text-sm text-stone-500">{label}</dt>
-              <dd className="font-bold text-stone-900">{value}</dd>
+              <dt className="text-sm text-stone-600">{label}</dt>
+              <dd className="text-lg font-semibold">{value}</dd>
             </div>
           ))}
         </dl>
 
         {property.description && (
           <section>
-            <h2 className="text-2xl font-bold text-stone-900 mb-3">About this home</h2>
-            <p className="text-stone-700 whitespace-pre-line break-words max-w-prose">{property.description}</p>
+            <h2 className="text-2xl font-bold mb-3">About this home</h2>
+            <p className="text-lg whitespace-pre-line break-words max-w-prose">{property.description}</p>
           </section>
         )}
 
         {property.amenities?.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-stone-900 mb-3">Amenities</h2>
-            <ul className="flex flex-wrap gap-2">
-              {property.amenities.map((amenity, index) => (
-                <li key={index} className="px-3 py-1 rounded-full bg-stone-200 text-stone-800 font-medium">{amenity}</li>
-              ))}
+            <h2 className="text-2xl font-bold mb-3">Amenities</h2>
+            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-2 text-lg">
+              {property.amenities.map((amenity, index) => <li key={index} className="break-words">{amenity}</li>)}
             </ul>
           </section>
         )}
-      </div>
 
-      <aside className="bg-white p-6 rounded-2xl border border-stone-200 h-fit lg:sticky lg:top-28 space-y-5 order-first lg:order-none">
-        <div>
-          <h1 className="text-2xl font-bold text-stone-900 break-words">{property.title}</h1>
-          <p className="text-stone-600 mt-1">{property.address?.sectorOrPhase}, {property.address?.city}</p>
-        </div>
-        <p>
-          <span className="text-3xl font-bold text-stone-900">{formatCurrency(property.monthlyRent)}</span>
-          <span className="text-stone-600"> per month</span>
-        </p>
-        {property.owner?.name && <p className="text-stone-600">Listed by {property.owner.name}</p>}
-        <ContactOwner property={property} />
-        <hr className="border-stone-200" />
-        <button
-          onClick={() => toggleFavorite(property._id)}
-          className="w-full px-4 py-2 font-semibold rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 transition"
-        >
-          {isFavorite ? '❤️ Saved' : '🤍 Save this home'}
-        </button>
-        <ShareButtons property={property} />
-      </aside>
+        <Whereabouts address={property.address} />
+      </div>
     </div>
   );
 }
@@ -214,20 +238,15 @@ function PropertyPage() {
   }, [id]);
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Link to="/properties" className="inline-block mb-6 text-brand-600 font-semibold hover:underline">← All properties</Link>
-        {error && (
-          <div className="text-center py-16">
-            <h1 className="text-3xl font-bold text-stone-900 mb-2">{error}</h1>
-            <Link to="/properties" className="text-brand-600 font-semibold hover:underline">Browse homes that are available now</Link>
-          </div>
-        )}
-        {!error && !property && <p className="text-stone-600">Loading property...</p>}
-        {!error && property && <PropertyDetails property={property} />}
-      </div>
-    </div>
+    <PageLayout>
+      {error && (
+        <EmptyState title={error}>
+          <Link to="/properties" className={LINK}>Browse homes that are available now</Link>
+        </EmptyState>
+      )}
+      {!error && !property && <p className="text-stone-600">Loading home...</p>}
+      {!error && property && <PropertyDetails property={property} />}
+    </PageLayout>
   );
 }
 

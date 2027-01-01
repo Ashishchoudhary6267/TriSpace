@@ -2,45 +2,64 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { registerUser } from '../api/auth';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
+import { FIELD, HINT, LABEL, PRIMARY } from '../utils/styles';
 
 function Register() {
   const [formData, setFormData] = useState({ name: '', email: '', password: '', phone: '' });
-  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   // Go back to the page that asked the visitor to log in
   const returnTo = useLocation().state?.from || '/';
   const { login } = useAuth();
+  const toast = useToast();
+
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setLoading(true);
-
+    setError('');
     try {
       const data = await registerUser(formData);
-      setMessage('✅ ' + data.message);
       login(data.user, data.token);
-      setTimeout(() => navigate(returnTo), 1500);
-    } catch (error) {
-      setMessage('❌ ' + error.message);
-    } finally {
+      toast.success(`Welcome to TriSpace, ${data.user.name}!`);
+      navigate(returnTo, { replace: true });
+    } catch (err) {
+      setError(err.message);
       setLoading(false);
     }
   };
 
+  const field = { onChange: handleChange, className: FIELD, disabled: loading };
   return (
-    <div className="bg-white p-8 rounded-2xl shadow-xl border border-stone-100 w-full max-w-md mx-auto mt-10">
-      <h2 className="text-3xl font-extrabold text-stone-900 mb-2">Join TriSpace</h2>
-      <p className="text-stone-500 mb-8 font-medium">Create an account in Mohali, Chandigarh, or Panchkula</p>
-      <form onSubmit={handleRegister} className="space-y-4">
-        <input type="text" placeholder="Full Name" value={formData.name} onChange={(e)=>setFormData({...formData, name: e.target.value})} className="w-full p-3 rounded-xl border border-stone-300 outline-none focus:ring-2 focus:ring-brand-500" required disabled={loading} />
-        <input type="email" placeholder="Email Address" value={formData.email} onChange={(e)=>setFormData({...formData, email: e.target.value})} className="w-full p-3 rounded-xl border border-stone-300 outline-none focus:ring-2 focus:ring-brand-500" required disabled={loading} />
-        <input type="password" minLength={6} placeholder="Password (at least 6 characters)" value={formData.password} onChange={(e)=>setFormData({...formData, password: e.target.value})} className="w-full p-3 rounded-xl border border-stone-300 outline-none focus:ring-2 focus:ring-brand-500" required disabled={loading} />
-        <input type="tel" placeholder="Mobile number (optional)" value={formData.phone} onChange={(e)=>setFormData({...formData, phone: e.target.value})} className="w-full p-3 rounded-xl border border-stone-300 outline-none focus:ring-2 focus:ring-brand-500" disabled={loading} />
-        <button type="submit" disabled={loading} className="w-full py-4 bg-brand-600 hover:bg-brand-700 disabled:bg-brand-400 text-white font-bold rounded-xl shadow-lg shadow-brand-200 transition transform active:scale-95">{loading ? 'Creating Account...' : 'Create Account'}</button>
+    <>
+      <h1 className="text-4xl font-bold">Create an account</h1>
+      <p className="mt-2 mb-8 text-lg text-stone-700">One account for finding a home and renting one out.</p>
+      <form onSubmit={handleRegister} className="space-y-5">
+        <div>
+          <label htmlFor="name" className={LABEL}>Full name</label>
+          <input id="name" name="name" autoComplete="name" value={formData.name} required {...field} />
+        </div>
+        <div>
+          <label htmlFor="email" className={LABEL}>Email</label>
+          <input id="email" name="email" type="email" autoComplete="email" value={formData.email} required {...field} />
+        </div>
+        <div>
+          <label htmlFor="phone" className={LABEL}>Mobile number (optional)</label>
+          <input id="phone" name="phone" type="tel" autoComplete="tel" value={formData.phone} {...field} />
+          <p className={HINT}>Only needed if you list a property.</p>
+        </div>
+        <div>
+          <label htmlFor="password" className={LABEL}>Password</label>
+          <input id="password" name="password" type="password" autoComplete="new-password" minLength={6} value={formData.password} required {...field} />
+          <p className={HINT}>At least 6 characters.</p>
+        </div>
+        {error && <p role="alert" className="font-semibold text-brick-700">{error}</p>}
+        <button type="submit" disabled={loading} className={`${PRIMARY} w-full`}>{loading ? 'Creating account...' : 'Create account'}</button>
       </form>
-      {message && <p className={`mt-4 font-bold text-center ${message.includes('✅') ? 'text-green-600' : 'text-red-600'}`}>{message}</p>}
-    </div>
+    </>
   );
 }
 

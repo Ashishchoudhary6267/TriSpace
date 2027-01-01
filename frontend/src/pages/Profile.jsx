@@ -1,18 +1,16 @@
 import { useState, useEffect } from 'react';
-import Navbar from '../components/Navbar';
+import PageLayout from '../components/PageLayout';
 import { getProfile, updateProfile, changePassword } from '../api/auth';
 import { useAuth } from '../hooks/useAuth';
 import { formatDate } from '../utils/helpers';
+import { FIELD, HINT, LABEL, PRIMARY } from '../utils/styles';
 
-const INPUT = 'w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none';
-const LABEL = 'block text-sm font-semibold text-stone-700 mb-2';
-const BUTTON = 'px-6 py-3 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 transition disabled:bg-stone-400';
-const CARD = 'bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 space-y-5';
+const SECTION = 'py-8 border-t border-stone-300 space-y-5';
 
 function Message({ result }) {
   if (!result) return null;
   return (
-    <p role="status" className={`font-semibold ${result.ok ? 'text-green-700' : 'text-red-600'}`}>{result.text}</p>
+    <p role="status" className={`font-semibold ${result.ok ? 'text-brand-700' : 'text-brick-700'}`}>{result.text}</p>
   );
 }
 
@@ -54,22 +52,22 @@ function DetailsForm({ profile }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className={CARD}>
-      <h2 className="text-2xl font-bold text-stone-900">Your details</h2>
+    <form onSubmit={handleSubmit} className={SECTION}>
+      <h2 className="text-2xl font-bold">Your details</h2>
       <div>
         <p className={LABEL}>Email</p>
-        <p className="text-stone-900 break-words">{profile.email}</p>
+        <p className="break-words">{profile.email}</p>
       </div>
       <div>
         <label htmlFor="name" className={LABEL}>Name</label>
-        <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required className={INPUT} />
+        <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required className={FIELD} />
       </div>
       <div>
         <label htmlFor="phone" className={LABEL}>Mobile number</label>
-        <input id="phone" type="tel" autoComplete="tel" placeholder="e.g. 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} className={INPUT} />
-        <p className="mt-1 text-sm text-stone-500">Shown to logged-in tenants on your listings.</p>
+        <input id="phone" type="tel" autoComplete="tel" placeholder="e.g. 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} className={FIELD} />
+        <p className={HINT}>Shown to logged-in tenants on your listings.</p>
       </div>
-      <button type="submit" disabled={saving} className={BUTTON}>{saving ? 'Saving...' : 'Save details'}</button>
+      <button type="submit" disabled={saving} className={PRIMARY}>{saving ? 'Saving...' : 'Save details'}</button>
       <Message result={result} />
     </form>
   );
@@ -100,24 +98,24 @@ function PasswordForm({ email }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className={CARD}>
-      <h2 className="text-2xl font-bold text-stone-900">Change password</h2>
+    <form onSubmit={handleSubmit} className={SECTION}>
+      <h2 className="text-2xl font-bold">Change password</h2>
       {/* Lets password managers know which account this is */}
       <input type="text" autoComplete="username" value={email} readOnly hidden />
       <div>
         <label htmlFor="currentPassword" className={LABEL}>Current password</label>
-        <input id="currentPassword" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required className={INPUT} />
+        <input id="currentPassword" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required className={FIELD} />
       </div>
       <div>
         <label htmlFor="newPassword" className={LABEL}>New password (at least 6 characters)</label>
-        <input id="newPassword" type="password" autoComplete="new-password" minLength={6} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required className={INPUT} />
+        <input id="newPassword" type="password" autoComplete="new-password" minLength={6} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required className={FIELD} />
       </div>
       <div>
         <label htmlFor="confirm" className={LABEL}>Repeat new password</label>
-        <input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required className={INPUT} />
+        <input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required className={FIELD} />
       </div>
-      <p className="text-sm text-stone-500">You'll be logged out on all your other devices.</p>
-      <button type="submit" disabled={saving} className={BUTTON}>{saving ? 'Changing...' : 'Change password'}</button>
+      <p className="text-sm text-stone-600">You'll be logged out on all your other devices.</p>
+      <button type="submit" disabled={saving} className={PRIMARY}>{saving ? 'Changing...' : 'Change password'}</button>
       <Message result={result} />
     </form>
   );
@@ -134,23 +132,18 @@ function Profile() {
   }, []);
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-stone-900">Profile</h1>
-          {profile && <p className="text-stone-600 mt-1">Member since {formatDate(profile.createdAt)}</p>}
-        </div>
-        {error && <p className="text-red-600 font-semibold">{error}</p>}
-        {!error && !profile && <p className="text-stone-600">Loading your profile...</p>}
-        {profile && (
-          <>
-            <DetailsForm profile={profile} />
-            <PasswordForm email={profile.email} />
-          </>
-        )}
-      </div>
-    </div>
+    <PageLayout width="narrow">
+      <h1 className="text-4xl sm:text-5xl font-bold">Profile</h1>
+      <p className="mt-2 mb-8 text-lg text-stone-700 min-h-7">{profile && `Member since ${formatDate(profile.createdAt)}`}</p>
+      {error && <p role="alert" className="font-semibold text-brick-700">{error}</p>}
+      {!error && !profile && <p className="text-stone-600">Loading your profile...</p>}
+      {profile && (
+        <>
+          <DetailsForm profile={profile} />
+          <PasswordForm email={profile.email} />
+        </>
+      )}
+    </PageLayout>
   );
 }
 

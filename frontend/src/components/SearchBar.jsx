@@ -1,9 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { CITIES, PROPERTY_TYPES, RENT_LIMITS } from '../utils/constants';
+import { FIELD, LABEL } from '../utils/styles';
 
-const FIELD = 'w-full h-12 px-3 rounded-lg bg-white border border-stone-300 text-stone-900';
-const LABEL = 'block mb-1.5 text-sm font-semibold';
 
 function SearchBar() {
   const navigate = useNavigate();

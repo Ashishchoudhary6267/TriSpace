@@ -5,7 +5,7 @@ import { CITIES } from '../utils/constants';
 const GROUPS = [
   ['Homes by city', CITIES.map((city) => [city, `/properties?city=${city}`])],
   ['Homes by type', [['Flats', '/properties?type=Flat'], ['Rooms', '/properties?type=Room'], ['PGs', '/properties?type=PG'], ['Houses', '/properties?type=House']]],
-  ['Your account', [['Saved homes', '/favorites'], ['My Listings', '/my-listings'], ['Post property', '/post-property']]],
+  ['Your account', [['Saved homes', '/favorites'], ['My listings', '/my-listings'], ['Post property', '/post-property']]],
 ];
 
 function Footer() {

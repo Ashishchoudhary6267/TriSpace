@@ -65,9 +65,9 @@ function Navbar() {
   };
 
   const accountLinks = [
-    { to: '/my-listings', label: 'My Listings' },
+    { to: '/my-listings', label: 'My listings' },
     { to: '/profile', label: 'Profile' },
-    ...(isAdmin ? [{ to: '/admin-dash', label: 'Admin Dashboard' }] : []),
+    ...(isAdmin ? [{ to: '/admin-dash', label: 'Review listings' }] : []),
   ];
 
   const mobileLink = 'block py-2.5 text-lg font-medium';

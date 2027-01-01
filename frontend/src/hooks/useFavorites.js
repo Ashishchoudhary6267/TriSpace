@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './useAuth';
+import { useToast } from './useToast';
 import { getFavoriteProperties, togglePropertyFavorite } from '../api/properties';
 
 /**
@@ -9,6 +10,7 @@ import { getFavoriteProperties, togglePropertyFavorite } from '../api/properties
 export const useFavorites = () => {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const { pathname, search } = useLocation();
   const [favorites, setFavorites] = useState([]);
 
@@ -21,6 +23,7 @@ export const useFavorites = () => {
 
   const toggleFavorite = async (propertyId) => {
     if (!isAuthenticated) {
+      toast.success('Log in to save homes');
       navigate('/login', { state: { from: pathname + search } });
       return;
     }
@@ -28,7 +31,7 @@ export const useFavorites = () => {
       const data = await togglePropertyFavorite(propertyId);
       setFavorites(data.favorites);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

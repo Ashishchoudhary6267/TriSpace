@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import PageLayout from '../components/PageLayout';
 import RejectionReason from '../components/RejectionReason';
 import PropertyForm from '../components/PropertyForm';
 import { getMyProperties, updateProperty } from '../api/properties';
+import { useToast } from '../hooks/useToast';
+import { LINK } from '../utils/styles';
 
 function EditProperty() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
   const [property, setProperty] = useState(null);
   const [error, setError] = useState('');
 
@@ -23,30 +26,28 @@ function EditProperty() {
 
   const handleSubmit = async (data) => {
     await updateProperty(id, data);
-    alert("✅ Changes saved! They're now pending admin review.");
+    toast.success('Changes saved. An admin will review them before the listing goes live.');
     navigate('/my-listings');
   };
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Link to="/my-listings" className="text-brand-600 font-semibold hover:underline">← My Listings</Link>
-        <h1 className="text-4xl font-bold text-stone-900 mt-4 mb-8">Edit Listing</h1>
-
-        {error && <p className="text-red-600 font-semibold">{error}</p>}
-        {!error && !property && <p className="text-stone-600">Loading listing...</p>}
-        {property && <div className="mb-6"><RejectionReason listing={property} /></div>}
-        {property && (
+    <PageLayout width="medium">
+      <Link to="/my-listings" className={LINK}>My listings</Link>
+      <h1 className="mt-4 mb-10 text-4xl sm:text-5xl font-bold">Edit listing</h1>
+      {error && <p role="alert" className="font-semibold text-brick-700">{error}</p>}
+      {!error && !property && <p className="text-stone-600">Loading listing...</p>}
+      {property && (
+        <>
+          <RejectionReason listing={property} />
           <PropertyForm
             property={property}
             onSubmit={handleSubmit}
-            submitLabel="Save Changes"
+            submitLabel="Save changes"
             note="Saving sends this listing back to an admin. Tenants won't see it until it's approved again."
           />
-        )}
-      </div>
-    </div>
+        </>
+      )}
+    </PageLayout>
   );
 }
 

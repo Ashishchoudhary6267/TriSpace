@@ -17,7 +17,7 @@ function SearchBar() {
   };
 
   return (
-    <form onSubmit={handleSubmit} role="search" className="grid grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-3 items-end">
+    <form onSubmit={handleSubmit} role="search" className="grid grid-cols-2 max-lg:[&>button]:col-span-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-3 items-end">
       <div className="col-span-2 lg:col-span-1">
         <label htmlFor="searchTerm" className={LABEL}>Sector, area or title</label>
         <input id="searchTerm" name="searchTerm" type="text" placeholder="e.g. IT Park" className={FIELD} />
@@ -43,7 +43,7 @@ function SearchBar() {
           {RENT_LIMITS.map((rent) => <option key={rent} value={rent}>Up to ₹{rent.toLocaleString('en-IN')}</option>)}
         </select>
       </div>
-      <button type="submit" className="h-12 px-6 rounded-lg bg-stone-900 text-white font-semibold hover:bg-stone-700 transition-colors inline-flex items-center justify-center gap-2">
+      <button type="submit" className="h-12 px-7 rounded-full bg-brand-600 text-white font-semibold hover:bg-brand-700 transition active:scale-[0.97] inline-flex items-center justify-center gap-2">
         <Search aria-hidden="true" className="w-4 h-4" /> Search
       </button>
     </form>

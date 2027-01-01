@@ -33,7 +33,7 @@ export const ToastProvider = ({ children }) => {
           <div
             key={id}
             data-toast={type}
-            className={`pointer-events-auto flex items-start gap-3 p-4 rounded-lg text-white shadow-lg ${type === 'error' ? 'bg-brick-700' : 'bg-stone-900'}`}
+            className={`enter pointer-events-auto flex items-start gap-3 p-4 rounded-2xl text-white shadow-lg ${type === 'error' ? 'bg-brick-700' : 'bg-stone-900'}`}
           >
             <p className="flex-1 font-medium break-words min-w-0">{text}</p>
             <button onClick={() => remove(id)} aria-label="Dismiss message" className="-m-1 p-1">

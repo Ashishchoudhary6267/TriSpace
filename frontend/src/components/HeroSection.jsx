@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, X } from 'lucide-react';
+import CityStage from './CityStage';
+import PropertyPhoto from './PropertyPhoto';
 import SectorMap from './SectorMap';
-import { getImageUrl } from '../api/client';
 import { CHANDIGARH_LANDMARKS, getAverageRent, groupByArea } from '../utils/areas';
 import { CITIES } from '../utils/constants';
 import { formatCurrency } from '../utils/helpers';
@@ -9,18 +11,17 @@ import { formatCurrency } from '../utils/helpers';
 const countHomes = (count) => `${count} ${count === 1 ? 'home' : 'homes'}`;
 
 function AreaPanel({ city, area, homes, loading, error }) {
-  const place = area || city;
   const landmark = city === 'Chandigarh' && area && CHANDIGARH_LANDMARKS[area.replace('Sector ', '')];
   const params = new URLSearchParams({ city, ...(area && { area }) });
 
   let body;
-  if (loading) body = <p className="text-stone-600">Loading homes...</p>;
-  else if (error) body = <p className="text-brick-700 font-medium">{error}</p>;
+  if (loading) body = <p className="text-white/75">Loading homes...</p>;
+  else if (error) body = <p className="font-semibold text-lamp">{error}</p>;
   else if (homes.length === 0) {
     body = (
-      <p className="text-stone-600">
+      <p className="text-white/75">
         No homes listed here right now.{' '}
-        <Link to="/post-property" className="font-semibold text-brand-700 underline underline-offset-4">Have one to rent out?</Link>
+        <Link to="/post-property" className="font-semibold text-white underline underline-offset-4">Have one to rent out?</Link>
       </p>
     );
   } else {
@@ -28,101 +29,129 @@ function AreaPanel({ city, area, homes, loading, error }) {
       <>
         <p>
           <span className="font-display text-4xl font-bold tracking-tight">{formatCurrency(getAverageRent(homes))}</span>
-          <span className="text-stone-600"> average monthly rent, {countHomes(homes.length)}</span>
+          <span className="text-white/75"> average monthly rent</span>
         </p>
-        <ul className="mt-4 divide-y divide-stone-300 border-y border-stone-300">
+        <ul className="mt-4 space-y-1 -mx-3">
           {homes.slice(0, 3).map((home) => (
             <li key={home._id}>
-              <Link to={`/property/${home._id}`} className="flex items-center gap-3 py-2.5 group">
-                <img src={getImageUrl(home.image || home.images?.[0]) || '/my-property.jpg'} alt="" className="w-14 h-11 object-cover rounded bg-stone-300" />
+              <Link to={`/property/${home._id}`} className="flex items-center gap-3 p-2 pr-3 rounded-2xl hover:bg-white/10 transition-colors">
+                <PropertyPhoto small src={home.image || home.images?.[0]} className="w-16 h-12 rounded-xl flex-shrink-0" />
                 <span className="flex-1 min-w-0">
-                  <span className="block font-semibold truncate group-hover:underline underline-offset-4">{home.title}</span>
-                  <span className="block text-sm text-stone-600 truncate">{home.type}, {home.address?.sectorOrPhase}</span>
+                  <span className="block font-semibold truncate">{home.title}</span>
+                  <span className="block text-sm text-white/70 truncate">{home.type}, {home.address?.sectorOrPhase}</span>
                 </span>
                 <span className="font-semibold">{formatCurrency(home.monthlyRent)}</span>
               </Link>
             </li>
           ))}
         </ul>
-        <Link to={`/properties?${params}`} className="inline-block mt-4 px-4 py-2.5 rounded-lg bg-brand-600 text-white font-semibold hover:bg-brand-700 transition-colors">
-          See {countHomes(homes.length)} in {place}
+        <Link to={`/properties?${params}`} className="group mt-5 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-lamp text-stone-900 font-semibold hover:bg-white transition-colors">
+          See {countHomes(homes.length)} in {area || city}
+          <ArrowRight aria-hidden="true" className="w-4 h-4 transition-transform group-hover:translate-x-1" />
         </Link>
       </>
     );
   }
 
   return (
-    <div aria-live="polite" className="border-t-4 border-stone-900 pt-4">
-      <h2 className="text-xl font-bold mb-2">
-        {place}
-        {landmark && <span className="ml-2 font-sans text-base font-normal tracking-normal text-stone-600">{landmark}</span>}
-      </h2>
+    <div aria-live="polite" key={`${city}/${area}`} className="enter lg:mt-6">
+      {area && (
+        <h2 className="text-xl font-bold mb-2">
+          {area}
+          {landmark && <span className="ml-2 font-sans text-base font-normal tracking-normal text-white/75">{landmark}</span>}
+        </h2>
+      )}
       {body}
     </div>
   );
 }
 
 /**
- * The homepage opening: pick a city, tap a sector, see what it costs to rent there
+ * The homepage opening: a 3D model of Tricity. Choosing a city flies there and
+ * opens its sectors. Choosing it again closes them.
  */
 function HeroSection({ properties, loading, error }) {
-  const [chosenCity, setChosenCity] = useState(null);
+  const [city, setCity] = useState(null);
   const [area, setArea] = useState(null);
+  const [isFlat, setIsFlat] = useState(false); // No 3D on this device
+  const textRef = useRef(null);
+  const stageRef = useRef(null);
 
-  // Until the visitor picks one, open on the city with the most homes
-  const countIn = (city) => properties.filter((p) => p.address?.city === city).length;
-  const cities = ['Chandigarh', ...CITIES.filter((c) => c !== 'Chandigarh')];
-  const city = chosenCity || cities.reduce((best, c) => (countIn(c) > countIn(best) ? c : best));
-
-  const areas = groupByArea(properties, city);
+  const areas = city ? groupByArea(properties, city) : new Map();
   const homes = area ? areas.get(area) || [] : [...areas.values()].flat();
 
   const selectCity = (next) => {
-    setChosenCity(next);
+    setCity(next);
     setArea(null);
   };
+  const selectArea = (next) => setArea(next === area ? null : next);
 
-  const selectArea = (next) => {
-    // Stay on this city if more homes load later
-    setChosenCity(city);
-    setArea(next === area ? null : next);
-  };
+  // On wide screens the text covers the left of the model
+  const getLeftInset = useCallback(() => {
+    if (!window.matchMedia('(min-width: 64rem)').matches) return 0;
+    return textRef.current.getBoundingClientRect().right - stageRef.current.getBoundingClientRect().left;
+  }, []);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-12 grid lg:grid-cols-12 gap-x-12 gap-y-8 items-start">
-      <div className="lg:col-span-5">
-        <h1 className="text-5xl sm:text-6xl font-extrabold leading-[0.95]">Pick a sector. See the rent.</h1>
-        <p className="mt-5 text-lg text-stone-700 max-w-md">
-          Flats, rooms, PGs and houses across Chandigarh, Mohali and Panchkula, direct from their owners.
-        </p>
-      </div>
+    <section ref={stageRef} className="dusk relative isolate overflow-hidden text-white lg:min-h-[min(calc(100svh-4rem),54rem)] flex flex-col">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-14 lg:pointer-events-none">
+        <div ref={textRef} className="lg:w-[27rem] lg:pointer-events-auto">
+          {city ? (
+            <h1 key={city} className="enter text-4xl sm:text-5xl font-extrabold leading-none">Homes to rent in {city}</h1>
+          ) : (
+            <>
+              <h1 className="enter text-5xl sm:text-6xl xl:text-7xl font-extrabold leading-[0.95]">Find the lights that are on.</h1>
+              <p className="enter mt-5 text-lg text-white/90 max-w-md [animation-delay:120ms]">
+                Every glowing sector has a home to rent, direct from its owner. Pick a city to look inside.
+              </p>
+            </>
+          )}
 
-      <div className="lg:col-span-7 lg:row-span-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-4">
-          <div role="group" aria-label="City" className="flex gap-5">
-            {cities.map((name) => (
-              <button
-                key={name}
-                onClick={() => selectCity(name)}
-                aria-pressed={name === city}
-                className={`pb-1 font-semibold border-b-2 transition-colors ${name === city ? 'border-stone-900' : 'border-transparent text-stone-600 hover:text-stone-900'}`}
-              >
-                {name}
-              </button>
-            ))}
+          <div role="group" aria-label="City" className={`mt-7 flex flex-wrap gap-2 ${city ? '' : 'lg:flex-col lg:items-start'}`}>
+            {CITIES.map((name) => {
+              const open = name === city;
+              const count = properties.filter((p) => p.address?.city === name).length;
+              return (
+                <button
+                  key={name}
+                  onClick={() => selectCity(open ? null : name)}
+                  aria-expanded={open}
+                  className={`group inline-flex items-center gap-3 rounded-full font-semibold transition-colors ${city ? 'px-4 py-2' : 'px-4 py-2.5 lg:pl-5 lg:pr-4 lg:py-3 lg:text-lg'} ${open ? 'bg-white text-stone-900' : 'bg-white/12 hover:bg-white/22'}`}
+                >
+                  {name}
+                  {open
+                    ? <X aria-hidden="true" className="w-4 h-4" />
+                    : !loading && !error && <span className={`text-sm ${count > 0 ? 'text-lamp' : 'text-white/70'}`}>{countHomes(count)}</span>}
+                </button>
+              );
+            })}
           </div>
-          <p className="flex items-center gap-2 text-sm text-stone-600">
-            <span aria-hidden="true" className="w-3.5 h-3.5 rounded-[2px] bg-brand-600" /> Homes available
-          </p>
+
+          {city && isFlat && (
+            <div className="enter mt-8 lg:w-[36rem]">
+              <SectorMap city={city} areas={areas} selected={area} onSelect={selectArea} />
+            </div>
+          )}
         </div>
-        <SectorMap city={city} areas={areas} selected={area} onSelect={selectArea} />
-        {city === 'Chandigarh' && (
-          <p className="mt-3 text-sm text-stone-600">Sector plan with the hills at the top. Not to scale.</p>
-        )}
       </div>
 
-      <div className="lg:col-span-5">
-        <AreaPanel city={city} area={area} homes={homes} loading={loading} error={error} />
+      {!isFlat && (
+        <CityStage
+          properties={properties}
+          city={city}
+          area={area}
+          onPickCity={selectCity}
+          onPickArea={selectArea}
+          onFail={() => setIsFlat(true)}
+          getLeftInset={getLeftInset}
+          className="relative h-[25rem] sm:h-[34rem] lg:mt-0 lg:h-auto lg:absolute lg:inset-0"
+        />
+      )}
+
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 sm:pb-28 lg:pointer-events-none">
+        <div className="lg:w-[27rem] lg:pointer-events-auto">
+          {city && <AreaPanel city={city} area={area} homes={homes} loading={loading} error={error} />}
+        </div>
       </div>
     </section>
   );

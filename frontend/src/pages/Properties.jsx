@@ -122,7 +122,7 @@ function Properties() {
               <button
                 onClick={() => setFilter('area', '')}
                 aria-label={`Remove filter: ${filters.area}`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-brick-600 text-white font-semibold hover:bg-brick-700 transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brick-600 text-white font-semibold hover:bg-brick-700 transition-colors"
               >
                 {filters.area} <X aria-hidden="true" className="w-4 h-4" />
               </button>

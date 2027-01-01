@@ -19,6 +19,10 @@
   --color-brand-700: #17472f;
   --color-brand-800: #113624;
   --color-brand-900: #0c2719;
+  --color-brand-950: #081c13;
+
+  /* Lamp light: lit sectors in the 3D model, and buttons on dark green */
+  --color-lamp: #ffc46b;
 
   /* Brick: only for the thing that is selected or saved */
   --color-brick-500: #c4573a;
@@ -49,6 +53,11 @@
     cursor: pointer;
   }
 
+  ::selection {
+    background-color: var(--color-lamp);
+    color: var(--color-stone-900);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -57,5 +66,94 @@
       animation-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer components {
+  /* The evening sky behind the 3D model */
+  .dusk {
+    background-color: #0b2a20;
+  }
+
+  .stage {
+    background: linear-gradient(#0b2a20, #3d6a57 12%, #e0a574 30%, #0b2a20 46%);
+  }
+
+  /* On phones the model sits below the text, so its edges fade out */
+  @media (width < 64rem) {
+    .stage {
+      mask-image: linear-gradient(transparent, #000 16% 88%, transparent);
+    }
+  }
+
+  /* Cards that lean towards the mouse */
+  .tilt {
+    perspective: 900px;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tilt-inner {
+      height: 100%;
+      transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transform-style: preserve-3d;
+      transition: transform 250ms ease-out;
+    }
+
+    .tilt-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 50%), rgb(255 255 255 / 0.28), transparent 55%);
+      opacity: 0;
+      transition: opacity 250ms;
+    }
+
+    .tilt:hover .tilt-photo::after {
+      opacity: 1;
+    }
+  }
+
+  /* Something new on the screen */
+  .enter {
+    animation: enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* Map tiles turn over as the map opens */
+  .unfold {
+    animation: unfold 500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(sibling-index() * 8ms);
+  }
+
+  /* Rises into view while scrolling, in browsers that can do it without scripts */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+    }
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateX(-80deg);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.2;
+    transform: perspective(1000px) rotateX(-14deg) translateY(56px) scale(0.95);
   }
 }

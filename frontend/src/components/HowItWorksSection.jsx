@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
+import Tilt from './Tilt';
 
 const TENANT_STEPS = [
-  'Tap a sector or search by budget.',
+  'Pick a city and tap a glowing sector, or search by budget.',
   'Check the photos, electricity charges and house rules.',
   'Log in to call or WhatsApp the owner yourself.',
 ];
@@ -12,40 +13,44 @@ const OWNER_STEPS = [
   'Tenants contact you directly. Mark it rented when it goes.',
 ];
 
-function Steps({ steps }) {
+function Panel({ title, steps, to, action, className, buttonClass }) {
   return (
-    <ol className="space-y-4">
-      {steps.map((step, index) => (
-        <li key={step} className="flex gap-4 text-lg">
-          <span className="font-display font-bold w-5 flex-shrink-0">{index + 1}</span>
-          <span>{step}</span>
-        </li>
-      ))}
-    </ol>
+    <Tilt className="reveal h-full">
+      <div className={`h-full rounded-[2rem] p-7 sm:p-10 flex flex-col items-start ${className}`}>
+        <h2 className="text-3xl sm:text-4xl font-bold">{title}</h2>
+        <ol className="mt-8 mb-10 space-y-5">
+          {steps.map((step, index) => (
+            <li key={step} className="flex gap-5 text-lg">
+              <span className="font-display text-2xl leading-7 font-bold w-5 flex-shrink-0">{index + 1}</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+        <Link to={to} className={`mt-auto px-6 py-3.5 rounded-full font-semibold transition-colors ${buttonClass}`}>{action}</Link>
+      </div>
+    </Tilt>
   );
 }
 
 function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="scroll-mt-16 grid md:grid-cols-2">
-      <div className="bg-stone-200 px-4 sm:px-6 lg:px-8 py-14 md:flex md:justify-end">
-        <div className="w-full md:max-w-[36rem]">
-          <h2 className="text-3xl font-bold mb-6">Looking for a home</h2>
-          <Steps steps={TENANT_STEPS} />
-          <Link to="/properties" className="inline-block mt-8 px-5 py-3 rounded-lg bg-stone-900 text-white font-semibold hover:bg-stone-700 transition-colors">
-            Browse all homes
-          </Link>
-        </div>
-      </div>
-      <div className="bg-brand-700 text-white px-4 sm:px-6 lg:px-8 py-14">
-        <div className="w-full md:max-w-[38rem] md:pl-8">
-          <h2 className="text-3xl font-bold mb-6">Renting one out</h2>
-          <Steps steps={OWNER_STEPS} />
-          <Link to="/post-property" className="inline-block mt-8 px-5 py-3 rounded-lg bg-white text-brand-800 font-semibold hover:bg-brand-50 transition-colors">
-            Post your property
-          </Link>
-        </div>
-      </div>
+    <section id="how-it-works" className="scroll-mt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 grid md:grid-cols-2 gap-6">
+      <Panel
+        title="Looking for a home"
+        steps={TENANT_STEPS}
+        to="/properties"
+        action="Browse all homes"
+        className="bg-white"
+        buttonClass="bg-stone-900 text-white hover:bg-stone-700"
+      />
+      <Panel
+        title="Renting one out"
+        steps={OWNER_STEPS}
+        to="/post-property"
+        action="Post your property"
+        className="bg-brand-700 text-white"
+        buttonClass="bg-lamp text-stone-900 hover:bg-white"
+      />
     </section>
   );
 }

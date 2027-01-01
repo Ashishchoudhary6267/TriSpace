@@ -44,7 +44,7 @@ const propertyPreview = async (req, res) => {
     'og:type': 'website',
     'og:title': meta.title,
     'og:description': meta.description,
-    'og:image': meta.image || `${SITE_URL}/my-property.jpg`,
+    'og:image': meta.image || `${SITE_URL}/preview.jpg`,
     'og:url': url,
   };
 

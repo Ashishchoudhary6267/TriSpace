@@ -1,12 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Login from '../components/Login';
 import Register from '../components/Register';
-import SectorLocator from '../components/SectorLocator';
+import CityStage from '../components/CityStage';
+import { getAllProperties } from '../api/properties';
 import { LINK } from '../utils/styles';
 
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
+  const [isWide] = useState(() => window.matchMedia('(min-width: 64rem)').matches);
+  const [properties, setProperties] = useState([]);
+
+  // Only to light up the picture, so a failure doesn't matter here
+  useEffect(() => {
+    if (isWide) getAllProperties().then(setProperties).catch(() => {});
+  }, [isWide]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -23,8 +31,8 @@ function Auth() {
             </p>
           </div>
         </div>
-        <div className="hidden lg:flex items-center justify-center bg-brand-700 p-16">
-          <SectorLocator tileClass="bg-brand-500/60" className="w-full max-w-lg !gap-2" />
+        <div aria-hidden="true" className="dusk relative hidden lg:block">
+          {isWide && <CityStage properties={properties} className="absolute inset-0" />}
         </div>
       </main>
     </div>

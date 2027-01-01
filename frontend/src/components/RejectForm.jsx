@@ -27,7 +27,7 @@ function RejectForm({ onReject, onCancel }) {
       <label htmlFor="reason" className={LABEL}>What should the owner fix?</label>
       <div className="flex flex-wrap gap-2 mb-3">
         {COMMON_REASONS.map((text) => (
-          <button key={text} type="button" onClick={() => setReason(text)} className="px-3 py-1.5 text-sm text-left rounded-lg border border-stone-400 hover:bg-stone-200/70 transition-colors">
+          <button key={text} type="button" onClick={() => setReason(text)} className="px-3 py-1.5 text-sm text-left rounded-2xl border border-stone-400 hover:bg-stone-200/70 transition-colors">
             {text}
           </button>
         ))}

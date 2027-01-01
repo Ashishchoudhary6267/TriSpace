@@ -23,7 +23,7 @@ function Photos({ property }) {
     <div className="flex flex-wrap gap-2">
       {images.map((img, index) => (
         <a key={img} href={getImageUrl(img)} target="_blank" rel="noopener noreferrer">
-          <img src={getImageUrl(img)} alt={`${property.title}, photo ${index + 1}`} className="w-36 aspect-[4/3] object-cover rounded-lg bg-stone-300" />
+          <img src={getImageUrl(img)} alt={`${property.title}, photo ${index + 1}`} className="w-36 aspect-[4/3] object-cover rounded-2xl bg-stone-300" />
         </a>
       ))}
     </div>

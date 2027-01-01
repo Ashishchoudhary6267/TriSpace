@@ -4,7 +4,7 @@ import PageLayout from '../components/PageLayout';
 import EmptyState from '../components/EmptyState';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RejectionReason from '../components/RejectionReason';
-import { getImageUrl } from '../api/client';
+import PropertyPhoto from '../components/PropertyPhoto';
 import { getMyProperties, setPropertyRented, deleteMyProperty } from '../api/properties';
 import { useToast } from '../hooks/useToast';
 import { formatCurrency } from '../utils/helpers';
@@ -81,10 +81,9 @@ function MyListings() {
           const busy = busyId === listing._id;
           return (
             <li key={listing._id} className="py-6 flex flex-col sm:flex-row gap-5 sm:gap-7">
-              <img
-                src={getImageUrl(listing.image || listing.images?.[0]) || '/my-property.jpg'}
-                alt=""
-                className="w-full sm:w-56 aspect-[4/3] object-cover rounded-lg flex-shrink-0 bg-stone-300 self-start"
+              <PropertyPhoto
+                src={listing.image || listing.images?.[0]}
+                className="w-full sm:w-56 aspect-[4/3] rounded-2xl flex-shrink-0 self-start"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

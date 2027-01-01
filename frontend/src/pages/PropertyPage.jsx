@@ -3,8 +3,8 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { Heart, Link2, Mail, MessageCircle, Phone, Share2 } from 'lucide-react';
 import PageLayout from '../components/PageLayout';
 import EmptyState from '../components/EmptyState';
+import PropertyPhoto from '../components/PropertyPhoto';
 import SectorLocator from '../components/SectorLocator';
-import { getImageUrl } from '../api/client';
 import { getProperty, getOwnerContact } from '../api/properties';
 import { useAuth } from '../hooks/useAuth';
 import { useFavorites } from '../hooks/useFavorites';
@@ -18,10 +18,11 @@ function Gallery({ property }) {
 
   return (
     <div>
-      <img
-        src={getImageUrl(images[selected]) || '/my-property.jpg'}
-        alt={images.length > 0 ? `${property.title}, photo ${selected + 1} of ${images.length}` : ''}
-        className="w-full aspect-[4/3] sm:aspect-[16/10] object-cover rounded-lg bg-stone-300"
+      <PropertyPhoto
+        key={selected}
+        src={images[selected]}
+        alt={`${property.title}, photo ${selected + 1} of ${images.length}`}
+        className="enter w-full aspect-[4/3] sm:aspect-[16/10] rounded-3xl"
       />
       {images.length > 1 && (
         <div className="flex gap-3 mt-3 overflow-x-auto p-1">
@@ -31,9 +32,9 @@ function Gallery({ property }) {
               onClick={() => setSelected(index)}
               aria-label={`Show photo ${index + 1}`}
               aria-current={index === selected}
-              className={`flex-shrink-0 rounded-lg overflow-hidden ring-2 ${index === selected ? 'ring-brick-600' : 'ring-transparent hover:ring-stone-300'}`}
+              className={`flex-shrink-0 rounded-xl overflow-hidden ring-2 ${index === selected ? 'ring-brick-600' : 'ring-transparent hover:ring-stone-300'}`}
             >
-              <img src={getImageUrl(img)} alt="" className="w-24 h-16 object-cover" />
+              <PropertyPhoto small src={img} className="w-24 h-16" />
             </button>
           ))}
         </div>

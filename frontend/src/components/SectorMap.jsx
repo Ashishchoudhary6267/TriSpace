@@ -16,7 +16,7 @@ function Tile({ name, label, homes = [], selected, onSelect, compact, className 
       aria-label={hasHomes
         ? `${name}: ${homes.length} ${homes.length === 1 ? 'home' : 'homes'}, average rent ${formatCurrency(rent)}`
         : `${name}: no homes listed`}
-      className={`flex flex-col items-center justify-center rounded-[3px] leading-tight transition-colors ${style} ${className}`}
+      className={`flex flex-col items-center justify-center unfold rounded-lg leading-tight transition-colors ${style} ${className}`}
     >
       <span className={`font-display font-semibold ${compact ? 'text-sm' : 'text-sm sm:text-lg'}`}>{label}</span>
       {hasHomes && !compact && <span className="hidden sm:block text-xs font-medium">{formatShortRent(rent)}</span>}

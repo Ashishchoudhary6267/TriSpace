@@ -19,7 +19,7 @@ function ConfirmDialog({ title, children, confirmLabel, onConfirm, onCancel }) {
       ref={ref}
       onCancel={(e) => { e.preventDefault(); onCancel(); }}
       aria-labelledby="confirm-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-md p-6 rounded-xl bg-white text-stone-900 backdrop:bg-stone-900/60"
+      className="m-auto w-[calc(100%-2rem)] max-w-md p-6 rounded-3xl bg-white enter text-stone-900 backdrop:bg-stone-900/60"
     >
       <h2 id="confirm-title" className="text-xl font-bold break-words">{title}</h2>
       <p className="mt-2 text-stone-700">{children}</p>

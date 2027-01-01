@@ -25,7 +25,7 @@ function Section({ title, hint, children }) {
 function Photo({ src, number, onRemove }) {
   return (
     <div className="relative">
-      <img src={src} alt={`Photo ${number}`} className="w-full aspect-[4/3] object-cover rounded-lg bg-stone-300" />
+      <img src={src} alt={`Photo ${number}`} className="w-full aspect-[4/3] object-cover rounded-2xl bg-stone-300" />
       <button
         type="button"
         aria-label={`Remove photo ${number}`}
@@ -233,7 +233,7 @@ function PropertyForm({ property, onSubmit, submitLabel, note }) {
             <Photo key={image.preview} src={image.preview} number={savedImages.length + index + 1} onRemove={() => removeNewImage(image)} />
           ))}
           {imageCount < MAX_IMAGES && (
-            <label className="aspect-[4/3] rounded-lg border-2 border-dashed border-stone-400 flex flex-col items-center justify-center gap-1 font-semibold cursor-pointer hover:bg-stone-200/70 transition-colors focus-within:outline-3 focus-within:outline-brick-500">
+            <label className="aspect-[4/3] rounded-2xl border-2 border-dashed border-stone-400 flex flex-col items-center justify-center gap-1 font-semibold cursor-pointer hover:bg-stone-200/70 transition-colors focus-within:outline-3 focus-within:outline-brick-500">
               <ImagePlus aria-hidden="true" className="w-6 h-6" />
               Add photos
               <input type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp" onChange={addImages} className="sr-only" />

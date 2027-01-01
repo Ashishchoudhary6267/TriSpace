@@ -11,7 +11,7 @@ const BROWSE_LINKS = [
   { to: '/properties?type=PG', label: 'PGs' },
 ];
 
-function AccountMenu({ user, links, onLogout }) {
+function AccountMenu({ user, links, onLogout, className }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -34,13 +34,13 @@ function AccountMenu({ user, links, onLogout }) {
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex items-center gap-1.5 px-3 py-2 rounded-lg font-semibold hover:bg-stone-200/70 transition-colors"
+        className={`flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold transition-colors ${className}`}
       >
         <span className="max-w-32 truncate">{user.name}</span>
         <ChevronDown aria-hidden="true" className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl border border-stone-300 shadow-lg py-2 font-medium">
+        <div className="absolute right-0 top-full mt-2 w-52 bg-white text-stone-900 rounded-2xl shadow-xl shadow-black/15 py-2 font-medium enter">
           {links.map(({ to, label }) => (
             <Link key={to} to={to} onClick={() => setOpen(false)} className={item}>{label}</Link>
           ))}
@@ -52,7 +52,10 @@ function AccountMenu({ user, links, onLogout }) {
   );
 }
 
-function Navbar() {
+/**
+ * 'dark' matches the dusk scene at the top of the homepage
+ */
+function Navbar({ dark = false }) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const { user, isAdmin, logout } = useAuth();
@@ -70,13 +73,14 @@ function Navbar() {
     ...(isAdmin ? [{ to: '/admin-dash', label: 'Review listings' }] : []),
   ];
 
+  const soft = dark ? 'text-white/85 hover:bg-white/12 hover:text-white' : 'text-stone-700 hover:bg-stone-200/70';
   const mobileLink = 'block py-2.5 text-lg font-medium';
   const close = () => setIsOpen(false);
 
   return (
-    <header className="bg-paper border-b border-stone-300 sticky top-0 z-50">
+    <header className={`sticky top-0 z-50 ${dark ? 'bg-brand-950 text-white' : 'bg-paper border-b border-stone-300 text-stone-900'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        <Logo />
+        <Logo className="" />
 
         <nav aria-label="Browse" className="hidden md:flex items-center gap-1 mr-auto">
           {BROWSE_LINKS.map(({ to, label }) => {
@@ -86,7 +90,7 @@ function Navbar() {
                 key={to}
                 to={to}
                 aria-current={current ? 'page' : undefined}
-                className={`px-3 py-2 rounded-lg font-medium transition-colors ${current ? 'bg-stone-200 text-stone-900' : 'text-stone-700 hover:bg-stone-200/70'}`}
+                className={`px-4 py-2 rounded-full font-medium transition-colors ${current ? 'bg-stone-200 text-stone-900' : soft}`}
               >
                 {label}
               </Link>
@@ -95,15 +99,15 @@ function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2">
-          <Link to="/favorites" aria-label="Saved homes" className="p-2 rounded-lg text-stone-700 hover:bg-stone-200/70 transition-colors">
+          <Link to="/favorites" aria-label="Saved homes" className={`p-2.5 rounded-full transition-colors ${soft}`}>
             <Heart aria-hidden="true" className="w-5 h-5" />
           </Link>
           {user ? (
-            <AccountMenu user={user} links={accountLinks} onLogout={handleLogout} />
+            <AccountMenu user={user} links={accountLinks} onLogout={handleLogout} className={soft} />
           ) : (
-            <Link to="/login" className="px-3 py-2 rounded-lg font-semibold hover:bg-stone-200/70 transition-colors">Log in</Link>
+            <Link to="/login" className={`px-4 py-2 rounded-full font-semibold transition-colors ${soft}`}>Log in</Link>
           )}
-          <Link to="/post-property" className="px-4 py-2 rounded-lg bg-brand-600 text-white font-semibold hover:bg-brand-700 transition-colors">
+          <Link to="/post-property" className={`px-5 py-2.5 rounded-full font-semibold transition-colors ${dark ? 'bg-lamp text-stone-900 hover:bg-white' : 'bg-brand-600 text-white hover:bg-brand-700'}`}>
             Post property
           </Link>
         </div>
@@ -119,21 +123,21 @@ function Navbar() {
       </div>
 
       {isOpen && (
-        <nav aria-label="Menu" className="md:hidden border-t border-stone-300 px-4 py-4">
+        <nav aria-label="Menu" className={`enter md:hidden border-t px-4 py-4 ${dark ? 'border-white/15' : 'border-stone-300'}`}>
           {BROWSE_LINKS.map(({ to, label }) => (
             <Link key={to} to={to} onClick={close} className={mobileLink}>{label}</Link>
           ))}
-          <hr className="my-3 border-stone-300" />
+          <hr className={`my-3 ${dark ? 'border-white/15' : 'border-stone-300'}`} />
           <Link to="/favorites" onClick={close} className={mobileLink}>Saved homes</Link>
           {user && accountLinks.map(({ to, label }) => (
             <Link key={to} to={to} onClick={close} className={mobileLink}>{label}</Link>
           ))}
           {user ? (
-            <button onClick={handleLogout} className={`${mobileLink} w-full text-left text-brick-700`}>Log out</button>
+            <button onClick={handleLogout} className={`${mobileLink} w-full text-left ${dark ? 'text-lamp' : 'text-brick-700'}`}>Log out</button>
           ) : (
             <Link to="/login" onClick={close} className={mobileLink}>Log in</Link>
           )}
-          <Link to="/post-property" onClick={close} className="block mt-3 px-4 py-3 rounded-lg bg-brand-600 text-white text-center font-semibold">
+          <Link to="/post-property" onClick={close} className={`block mt-3 px-4 py-3 rounded-full text-center font-semibold ${dark ? 'bg-lamp text-stone-900' : 'bg-brand-600 text-white'}`}>
             Post property
           </Link>
         </nav>

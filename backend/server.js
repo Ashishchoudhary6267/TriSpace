@@ -8,36 +8,26 @@ const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const checkEnv = require('./config/env');
 const routes = require('./routes/index');
-const createWebsite = require('./utils/website');
+const propertyPreview = require('./utils/preview');
 const { UPLOADS_DIR } = require('./utils/photos');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
-const isProduction = process.env.NODE_ENV === 'production';
-checkEnv(isProduction);
+checkEnv(process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER));
 
 // Initialize Express app
 const app = express();
 
-// When hosted behind a proxy (Render, Railway, Nginx...), set TRUST_PROXY to the
-// number of proxies so the login rate limit sees each visitor's real IP address.
+// Number of proxies in front of the app, so the login rate limit sees each
+// visitor's real IP address. Render (which sets RENDER) has at least one.
 // Open /api/ip on the live site to check it: it should show your own IP.
-if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+app.set('trust proxy', Number(process.env.TRUST_PROXY || (process.env.RENDER ? 1 : 0)));
 
 // Middleware
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      // Photos come from Cloudinary, and a few old listings use other sites
-      'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-      'upgrade-insecure-requests': null,
-    },
-  },
-  // In development the frontend loads photos from a different port
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
-}));
+// The website is on a different address, so it must be able to load photos
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(express.json());
-// The live site and the API share one address, so only development needs CORS
-if (!isProduction) app.use(cors());
+// Open to every origin: logins use a token, not cookies, so this is safe
+app.use(cors());
 
 // Connect to Database
 connectDB();
@@ -55,8 +45,8 @@ app.get('/api/ip', (req, res) => res.json({ ip: req.ip }));
 // API Routes
 app.use('/api', routes, notFound);
 
-// The website itself (in development, Vite serves it instead)
-if (isProduction) app.use(createWebsite());
+// Link previews for WhatsApp and social apps
+app.get('/preview/property/:id', propertyPreview);
 
 app.use(notFound);
 app.use(errorHandler);

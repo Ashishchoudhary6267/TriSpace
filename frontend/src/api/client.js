@@ -1,6 +1,6 @@
-// The live site and its API share one address. In development they don't.
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api');
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:5000/api' : 'https://trispace-backend.onrender.com/api');
 
 /**
  * Generic fetch wrapper with error handling

@@ -1,47 +1,47 @@
-# Putting TriSpace online
+# How TriSpace is hosted
 
-One Render service runs the API and serves the website. MongoDB Atlas holds the
-data and Cloudinary holds the photos.
+| Part | Where | Folder |
+| --- | --- | --- |
+| Website | Vercel, https://tri-space-silk.vercel.app | `frontend` |
+| API | Render, https://trispace-backend.onrender.com | `backend` |
+| Data | MongoDB Atlas, `Clustert1` | |
+| Photos | Cloudinary | |
 
-## 1. MongoDB Atlas
+## Settings
 
-1. Under **Database Access**, change the database user's password. An old one is
-   in this repository's history.
-2. Under **Network Access**, allow Render to connect. Either add the outbound IP
-   ranges shown in your Render service's **Connect** menu, or allow
-   `0.0.0.0/0` (any address) and rely on a long random password.
-3. Under **Connect > Drivers**, copy the connection string. Put your password in
-   it, and the database name (the one in your local `MONGO_URI`) before the `?`.
+Render > trispace-backend > Environment:
 
-## 2. Cloudinary
+| Name | Value |
+| --- | --- |
+| `MONGO_URI` | The Atlas connection string, with `/trispace` before the `?` |
+| `JWT_SECRET` | A random value of at least 32 characters. Changing it logs everyone out |
+| `CLOUDINARY_URL` | The API environment variable from the Cloudinary dashboard |
+| `TRUST_PROXY` | Only if `/api/ip` shows the wrong address (see below) |
+| `SITE_URL` | Only if the website moves to another address |
 
-Create a free account and copy the **API environment variable** from the
-dashboard. It looks like `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`.
+Without `CLOUDINARY_URL`, Render deletes uploaded photos on every restart.
 
-## 3. Render
+Vercel needs no settings. If `VITE_API_URL` is set there, it must be
+`https://trispace-backend.onrender.com/api`.
 
-1. Push this project to GitHub.
-2. In Render, choose **New > Blueprint** and pick the repository. Render reads
-   `render.yaml`.
-3. Paste `MONGO_URI` and `CLOUDINARY_URL` when asked. Render creates
-   `JWT_SECRET` itself.
+If the API moves, change its address in `frontend/vercel.json` and
+`frontend/src/api/client.js`.
 
-Never put these values in a file that is committed.
+Never put passwords or keys in a file that is committed.
 
-## 4. Check the live site
+## After each deploy, check
 
-- `/api/health` shows `{"ok":true}`.
-- `/api/ip` shows your own IP address (search "what is my IP" to compare). If it
-  doesn't, raise `TRUST_PROXY` by 1 in Render and try again. While it is wrong,
-  one person's failed logins can lock out everybody.
-- Post a listing with a photo, approve it, and restart the service. The photo
-  should still be there.
-- Send a property link to yourself on WhatsApp. It should show the photo and
-  rent.
+- https://trispace-backend.onrender.com/api/health shows `{"ok":true}`.
+- https://trispace-backend.onrender.com/api/ip shows your own IP address (search
+  "what is my IP" to compare). If it doesn't, set `TRUST_PROXY` to 2, then 3,
+  until it does. While it is wrong, one person's failed logins can lock out
+  everybody.
+- https://tri-space-silk.vercel.app/properties opens directly.
+- A property link sent on WhatsApp shows the photo and rent.
 
 ## Good to know
 
-- Render's free plan sleeps after 15 minutes without visitors, and the next
-  visit takes about a minute to load. A paid plan stays awake.
-- Listings posted from your computer before Cloudinary was set up have photos
-  only on that computer. Edit those listings and upload the photos again.
+- Render's free plan sleeps after 15 minutes without visitors. The next visit
+  takes up to a minute, and a WhatsApp preview may be missing meanwhile.
+- Atlas pauses a free cluster that isn't used for a long time. The site then
+  stops working until you press Resume in Atlas.

@@ -34,7 +34,7 @@ function AreaPanel({ city, area, homes, loading, error }) {
           {homes.slice(0, 3).map((home) => (
             <li key={home._id}>
               <Link to={`/property/${home._id}`} className="flex items-center gap-3 py-2.5 group">
-                <img src={getImageUrl(home.image || home.images?.[0]) || '/my-property.png'} alt="" className="w-14 h-11 object-cover rounded bg-stone-300" />
+                <img src={getImageUrl(home.image || home.images?.[0]) || '/my-property.jpg'} alt="" className="w-14 h-11 object-cover rounded bg-stone-300" />
                 <span className="flex-1 min-w-0">
                   <span className="block font-semibold truncate group-hover:underline underline-offset-4">{home.title}</span>
                   <span className="block text-sm text-stone-600 truncate">{home.type}, {home.address?.sectorOrPhase}</span>

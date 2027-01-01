@@ -19,7 +19,7 @@ function Gallery({ property }) {
   return (
     <div>
       <img
-        src={getImageUrl(images[selected]) || '/my-property.png'}
+        src={getImageUrl(images[selected]) || '/my-property.jpg'}
         alt={images.length > 0 ? `${property.title}, photo ${selected + 1} of ${images.length}` : ''}
         className="w-full aspect-[4/3] sm:aspect-[16/10] object-cover rounded-lg bg-stone-300"
       />

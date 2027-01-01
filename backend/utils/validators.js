@@ -1,3 +1,5 @@
+const { isUploadedPhoto } = require('./photos');
+
 const PROPERTY_TYPES = ['Flat', 'PG', 'Room', 'House'];
 const BHK_OPTIONS = ['1', '2', '3', '4', 'Studio'];
 const TENANT_OPTIONS = ['Anyone', 'Women', 'Men', 'Families'];
@@ -57,8 +59,7 @@ const validateProperty = (data, currentImages = []) => {
     Array.isArray(images) &&
     images.length >= 1 &&
     images.length <= MAX_IMAGES &&
-    images.every((i) => currentImages.includes(i) ||
-      (typeof i === 'string' && /^\/uploads\/properties\/[\w.-]+$/.test(i)));
+    images.every((i) => currentImages.includes(i) || isUploadedPhoto(i));
   if (!imagesOk) errors.push(`Upload between 1 and ${MAX_IMAGES} images`);
 
   return errors;

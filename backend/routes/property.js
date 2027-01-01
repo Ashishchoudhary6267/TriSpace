@@ -1,9 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const crypto = require('crypto');
 const mongoose = require('mongoose');
-const fs = require('fs');
 const {
   addProperty,
   getAllApprovedProperties,
@@ -23,14 +21,7 @@ const {
 } = require('../controllers/propertyController');
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
 const { MAX_IMAGES } = require('../utils/validators');
-
-// Allowed image types and the extension each one is saved with
-const IMAGE_TYPES = {
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/gif': '.gif',
-  'image/webp': '.webp',
-};
+const { IMAGE_TYPES, savePhotos } = require('../utils/photos');
 
 // Reject malformed ids before they reach the database
 router.param('id', (req, res, next, id) => {
@@ -41,19 +32,8 @@ router.param('id', (req, res, next, id) => {
 });
 
 // Setup file upload
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dir = 'uploads/properties';
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: (req, file, cb) => {
-    cb(null, crypto.randomUUID() + IMAGE_TYPES[file.mimetype]);
-  }
-});
-
 const upload = multer({ 
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: MAX_IMAGES },
   fileFilter: (req, file, cb) => {
     if (Object.hasOwn(IMAGE_TYPES, file.mimetype)) return cb(null, true);
@@ -100,10 +80,9 @@ router.delete('/:id', authenticateToken, deleteMyProperty);
 router.get('/:id/contact', authenticateToken, getOwnerContact);
 
 // UPLOAD: Upload multiple property images
-router.post('/upload', authenticateToken, upload.array('images', MAX_IMAGES), (req, res) => {
+router.post('/upload', authenticateToken, upload.array('images', MAX_IMAGES), async (req, res) => {
   if (!req.files || req.files.length === 0) return res.status(400).json({ message: 'No files uploaded' });
-  const imageUrls = req.files.map(file => `/uploads/properties/${file.filename}`);
-  res.json({ imageUrls });
+  res.json({ imageUrls: await savePhotos(req.files) });
 });
 
 // PUBLIC: Get one live listing. Keep this after the other GET routes,

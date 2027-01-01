@@ -14,7 +14,7 @@ function PropertyCard({ property, onFavoriteClick, isFavorite }) {
     <article className="relative group">
       <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-stone-300">
         <img
-          src={!imageError && image ? getImageUrl(image) : '/my-property.png'}
+          src={!imageError && image ? getImageUrl(image) : '/my-property.jpg'}
           alt=""
           loading="lazy"
           onError={() => setImageError(true)}
